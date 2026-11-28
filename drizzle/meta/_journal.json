@@ -29,6 +29,13 @@
       "when": 1795741883472,
       "tag": "0003_stale_jigsaw",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795804011084,
+      "tag": "0004_plain_beast",
+      "breakpoints": true
     }
   ]
 }

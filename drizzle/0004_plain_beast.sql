@@ -1,0 +1,1 @@
+ALTER TABLE "challenges" ADD COLUMN "answer" text NOT NULL;

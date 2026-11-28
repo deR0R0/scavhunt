@@ -10,7 +10,8 @@ export const challenges = pgTable("challenges", {
     description: text().notNull(),
     isDecreasing: boolean().notNull().default(false),
     solveHistory: jsonb().$type<{ classOf: string; points: number }[]>().notNull().default([]), // example: [{classOf: "2028", points: 500}, ...]
-    inputType: inputTypeEnum().notNull().default("text")
+    inputType: inputTypeEnum().notNull().default("text"),
+    answer: text().notNull(),
 })
 
 export const permissions = pgTable("permissions", {
@@ -21,3 +22,9 @@ export const permissions = pgTable("permissions", {
     canRemoveChallenges: boolean().notNull().default(false),
     canSolveChallenges: boolean().notNull().default(true),
 })
+
+
+// add later?
+//export const individual_statistics = pgTable("individual_statistics", {
+
+//})
