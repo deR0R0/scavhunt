@@ -1,7 +1,9 @@
 'use client';
 
 import { Check, ChevronDown, Send, SendHorizonal, TrendingDown } from "lucide-react";
-import { useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
 
 /*
 notes:
@@ -14,6 +16,7 @@ interface SolveEntry {
 }
 
 interface ChallengeCardProps {
+    id: number; // id to identify which challenge in the database.
     title: string;
     points: number;
     isDecreasing: boolean;
@@ -22,11 +25,40 @@ interface ChallengeCardProps {
     isSolved: boolean;
 }
 
-export default function ChallengeCard({ title, points, isDecreasing, description, solveHistory, isSolved }: ChallengeCardProps) {
+export default function ChallengeCard({ id, title, points, isDecreasing, description, solveHistory, isSolved: initialIsSolved }: ChallengeCardProps) {
     const inputRef = useRef<HTMLInputElement>(null)
 
-    const submitSolution = () => {
-        alert(inputRef.current?.value)
+    // answer tracking
+    const router = useRouter()
+    const [isSolved, setIsSolved] = useState(initialIsSolved);
+
+    const submitSolution = async () => {
+        let userAnswer = inputRef.current?.value
+        if(!userAnswer) {
+            return;
+        }
+        try {
+            const res = await fetch(`/api/challenge/submit`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ challengeID: id, answer: userAnswer })
+            })
+
+            if(!res.ok) {
+                return;
+            }
+
+            const data = await res.json()
+            if(data.correct) {
+                setIsSolved(true)
+                router.refresh()
+            }
+            toast(data.message)
+        } catch (err) {
+            console.error("oops, error from server ", err)
+        }
     }
 
     return (
