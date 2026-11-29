@@ -8,7 +8,7 @@ export default async function ChallengeList() {
     const sortedChallenges = [...new Set(challenges.map((c) => c.category))]
 
     return (
-        <>
+        <div className="flex flex-col gap-y-10">
         {
             sortedChallenges.map((category) => (
                 <ChallengeSection key={category} title={category} flavorText="haha">
@@ -20,6 +20,6 @@ export default async function ChallengeList() {
                 </ChallengeSection>
             ))
         }
-        </>
+        </div>
     )
 }

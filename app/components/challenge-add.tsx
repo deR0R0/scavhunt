@@ -20,18 +20,26 @@ export default function ChallengeAdd() {
                         </div>
                         <div className="w-50">
                             <h3 className="text-xl">Category</h3>
-                            <p className="text-sm text-text-primary/50 mb-3">This is the category your challenge will be displayed under</p>
+                            <p className="text-sm text-text-primary/50 mb-3">Category your challenge will be displayed under. Make sure it matches exactly</p>
                             <input id="category" type="text" name="category" placeholder="challenge category" required/>
                         </div>
                         <div className="w-50">
                             <h3 className="text-xl">Description</h3>
-                            <p className="text-sm text-text-primary/50 mb-3">This is the description or flavortext</p>
+                            <p className="text-sm text-text-primary/50 mb-3">Displayed underneath of the challenge title</p>
                             <input id="description" type="text" name="description" placeholder="challenge description/flavortext" required/>
                         </div>
                         <div className="w-50">
                             <h3 className="text-xl">Input Type</h3>
                             <p className="text-sm text-text-primary/50 mb-3">Type of answer (text/whatever)</p>
-                            <input id="inputType" type="text" name="inputType" placeholder="input type" required/>
+                            <select
+                                id="inputType"
+                                name="inputType"
+                                required
+                                className="mt-auto bg-lighter-foreground px-2 py-1 rounded-lg outline-none cursor-pointer hover:bg-highlight invalid:text-text-primary/20 [&>option]:bg-lighter-foreground [&>option]:text-text-primary"
+                            >
+                                <option value="">Select an Input Type</option>
+                                <option value="text">Text Input</option>
+                            </select>
                         </div>
                         <div className="w-50">
                             <h3 className="text-xl">Answer</h3>
