@@ -1,6 +1,6 @@
 # Scavhunt Website
 
-https://hackatime.hackclub.com/api/v1/badge/U0825RGKK7S/deR0R0/scavhunt
+![Time Spent](https://hackatime.hackclub.com/api/v1/badge/U0825RGKK7S/deR0R0/scavhunt)
 
 This repository holds the code that runs the scav hunt website. If you have any questions, contact the current webmaster.
 
