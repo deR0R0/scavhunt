@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scavhunt Website
 
-## Getting Started
+https://hackatime.hackclub.com/api/v1/badge/U0825RGKK7S/deR0R0/scavhunt
 
-First, run the development server:
+This repository holds the code that runs the scav hunt website. If you have any questions, contact the current webmaster.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Local Dev Environment Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This website runs Next.js 16.4.6, drizzle with postgres. The following is the suggested way of setting up the environment.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Clone the repository to your local machine
+2. Using `.env.local.example`, fill out the required environmental variables. Then, rename the file to `.env.local` (remove the .example extension)
+3. Use **docker** - run `docker compose up` to start the postgres server in the container. The default port forwarded is 5432, so ensure that port is free.
+4. (not sure if you have to do this), but run `bun run db:generate` and `bun run db:migrate` (or whatever package manager you're using) to migrate the database
+5. Start up the dev server using `bun run dev` (again, with your respective package manager)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
+1. postgresql integration with drizzle - you can view the tables in ./app/db/schema.ts
+2. ion oauth for logging in - uses betterauth so there should be betterauth tables in the database as well
+3. admin panel
+4. others (?)
 
-## Learn More
+## Privacy Policy
+This site only collects Ion information such as your Ion username, Ion id, and your full name. Scavcomm has the right to remove your permission to solve challenges if found cheating.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contribute?
+Contributions are welcome. Fully AI-automated contributions are not, if your pull request is found fully automated (without a human on the other end), it will be immediately closed without discussion.
+That said, AI-assisted pull requests are welcome but you must state that you used AI.

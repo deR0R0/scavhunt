@@ -54,5 +54,5 @@ export async function POST(request: Request) {
         isHidden: isHidden,
     })
 
-    return NextResponse.redirect(new URL("/admin"))
+    return NextResponse.redirect(new URL("/admin", request.url))
 }
