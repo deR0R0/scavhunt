@@ -36,6 +36,13 @@
       "when": 1795804011084,
       "tag": "0004_plain_beast",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795887518288,
+      "tag": "0005_lame_skaar",
+      "breakpoints": true
     }
   ]
 }

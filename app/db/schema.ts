@@ -6,6 +6,7 @@ export const inputTypeEnum = pgEnum("input_type", ["text"]) // more to come late
 export const challenges = pgTable("challenges", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     category: text().notNull(),
+    isHidden: boolean().notNull(),
     title: text().notNull(),
     description: text().notNull(),
     isDecreasing: boolean().notNull().default(false),
@@ -18,8 +19,7 @@ export const permissions = pgTable("permissions", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     ionID: text().notNull(), // no, this should not be a primary key.
     canManageOthers: boolean().notNull().default(false),
-    canAddChallenges: boolean().notNull().default(false),
-    canRemoveChallenges: boolean().notNull().default(false),
+    canManageChallenges: boolean().notNull().default(false),
     canSolveChallenges: boolean().notNull().default(true),
 })
 
