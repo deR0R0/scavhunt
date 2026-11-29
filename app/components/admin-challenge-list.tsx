@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 import ChallengeAdd from "./challenge-add";
 import AddChallengeMenu from "./admin-add-challenge-menu";
 
-export async function ChallengeList() {
+export async function AdminChallengeList() {
     // load all the current challenges
     // check logged in
     const session = await auth.api.getSession({ headers: await headers() })
@@ -37,6 +37,7 @@ export async function ChallengeList() {
                         <th>Description</th>
                         <th>Input Type</th>
                         <th>Answer</th>
+                        <th>Points</th>
                         <th>Decreasing</th>
                         <th>Hidden</th>
                     </tr>
@@ -50,6 +51,7 @@ export async function ChallengeList() {
                             <td>{c.description}</td>
                             <td>{c.inputType}</td>
                             <td>{String(c.answer ?? "")}</td>
+                            <td>{c.points}</td>
                             <td>{c.isDecreasing ? "Yes" : "No"}</td>
                             <td>{c.isHidden ? "Yes" : "No"}</td>
                         </tr>

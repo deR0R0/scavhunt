@@ -16,6 +16,7 @@ export async function getChallenges(showSolveHistory: boolean = true, isAdmin: b
         isHidden: challenges.isHidden,
         title: challenges.title,
         description: challenges.description,
+        points: challenges.points,
         isDecreasing: challenges.isDecreasing,
         inputType: challenges.inputType,
         ...(showSolveHistory ? { solveHistory: challenges.solveHistory } : {}),

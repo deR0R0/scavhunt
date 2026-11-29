@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ChallengeList } from "../components/admin-challenge-list";
+import { AdminChallengeList } from "../components/admin-challenge-list";
 
 export default function Admin() {
     return (
@@ -7,7 +7,7 @@ export default function Admin() {
             <div className="flex flex-col">
                 <h1 className="text-3xl">Challenge Management</h1>
                 <Suspense fallback={"loading"}>
-                <ChallengeList/>
+                <AdminChallengeList/>
                 </Suspense>
             </div>
         </div>
