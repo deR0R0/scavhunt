@@ -1,5 +1,6 @@
 'use client';
 
+import confetti from "@hiseb/confetti";
 import { Check, ChevronDown, Send, SendHorizonal, TrendingDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +28,6 @@ interface ChallengeCardProps {
 
 export default function ChallengeCard({ id, title, points, isDecreasing, description, solveHistory, isSolved: initialIsSolved }: ChallengeCardProps) {
     const inputRef = useRef<HTMLInputElement>(null)
-    const buttonRef = useRef<HTMLButtonElement>(null)
 
     // answer tracking
     const router = useRouter()
@@ -52,23 +52,16 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
             }
 
             const data = await res.json()
+            toast(data.message)
             if(data.correct) {
+                confetti()
                 setIsSolved(true)
                 router.refresh()
             }
-            toast(data.message)
         } catch (err) {
             console.error("oops, error from server ", err)
         }
     }
-
-    useEffect(() => {
-        inputRef.current?.addEventListener("keydown", (keyCode) => {
-            if(keyCode.code === "Enter") {
-                buttonRef.current?.click();
-            }
-        })
-    }, [])
 
     return (
         <div className={`@container w-full flex flex-col ${!isSolved ? "bg-foreground" : "bg-lighter-foreground"} max-w-90 min-h-90 rounded-lg p-3 drop-shadow-[0px_0px_15px_var(${!isSolved ? "--foreground-color" : "--lighter-foreground-color"})]`}>
@@ -109,8 +102,8 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                 {
                     !isSolved ? (
                         <>
-                            <input ref={inputRef} className="w-full bg-lighter-foreground rounded-md h-8 outline-0 pl-2 placeholder-text-primary/20" placeholder="type ur answer here" type="text"/>
-                            <button ref={buttonRef} onClick={submitSolution} className="hover:shadow-[inset_0px_0px_10px_var(--color-highlight)] w-10 h-10 p-2 transition-shadow rounded-xl duration-300">
+                            <input ref={inputRef} onKeyDown={(e) => { if(e.key === "Enter" && !e.repeat) submitSolution()}} className="w-full bg-lighter-foreground rounded-md h-8 outline-0 pl-2 placeholder-text-primary/20" placeholder="type ur answer here" type="text"/>
+                            <button onClick={submitSolution} className="hover:shadow-[inset_0px_0px_10px_var(--color-highlight)] w-10 h-10 p-2 transition-shadow rounded-xl duration-300">
                                 <Send className="w-6 h-6"/>
                             </button>
                         </>
