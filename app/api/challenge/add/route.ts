@@ -15,6 +15,7 @@ export async function POST(request: Request) {
     const rawDescription = formData.get("description")
     const rawInputType = formData.get("inputType")
     const rawAnswer = formData.get("answer")
+    const rawPoints = formData.get("points")
     const rawIsDecreasing = formData.get("isDecreasing")
     const rawIsHidden = formData.get("isHidden")
 
@@ -39,6 +40,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Input type not supported" }, { status: 400 })
     }
 
+    // convert points to int
+    if (typeof rawPoints !== "string" || rawInputType.trim() === "") {
+        return NextResponse.json({ error: "Points is required" }, { status: 400 })
+    }
+    const points = parseInt(rawPoints, 10)
+
     // convert string to boolean
     const isDecreasing = rawIsDecreasing === "on"
     const isHidden = rawIsHidden === "on"
@@ -50,6 +57,7 @@ export async function POST(request: Request) {
         category: rawCategory,
         inputType: rawInputType,
         answer: rawAnswer,
+        points: points,
         isDecreasing: isDecreasing,
         isHidden: isHidden,
     })

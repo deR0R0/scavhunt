@@ -16,6 +16,14 @@ export const challenges = pgTable("challenges", {
     answer: text().notNull(),
 })
 
+export const solves = pgTable("solves", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    challID: integer().notNull(),
+    personSolved: text().notNull(), // ion id: 2028rzhao1
+    classOf: text().notNull(), // class of that solved, like 2028
+    pointsEarned: integer().notNull(),
+})
+
 export const permissions = pgTable("permissions", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     ionID: text().notNull(), // no, this should not be a primary key.

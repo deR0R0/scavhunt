@@ -47,6 +47,11 @@ export default function ChallengeAdd() {
                             <input id="answer" type="text" name="answer" placeholder="challenge answer" required/>
                         </div>
                         <div className="w-50">
+                            <h3 className="text-xl">Points</h3>
+                            <p className="text-sm text-text-primary/50 mb-3">Points awarded to the winners</p>
+                            <input id="points" type="number" name="points" placeholder="points" required/>
+                        </div>
+                        <div className="w-50">
                             <h3 className="text-xl">Decreasing</h3>
                             <p className="text-sm text-text-primary/50 mb-3">Should each answer submission decrease points?</p>
                             <input id="isDecreasing" type="checkbox" name="isDecreasing" className="appearance-none w-8 h-8 cursor-pointer checked:bg-text-primary"/>
