@@ -11,7 +11,6 @@ export const challenges = pgTable("challenges", {
     description: text().notNull(),
     points: integer().notNull().default(500),
     isDecreasing: boolean().notNull().default(false),
-    solveHistory: jsonb().$type<{ classOf: string; points: number }[]>().notNull().default([]), // example: [{classOf: "2028", points: 500}, ...]
     inputType: inputTypeEnum().notNull().default("text"),
     answer: text().notNull(),
 })

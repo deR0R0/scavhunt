@@ -15,7 +15,7 @@ export default async function ChallengeList() {
                     {challenges
                         .filter((c) => c.category === category)
                         .map((c) => (
-                            <ChallengeCard key={c.id} id={c.id} title={c.title} description={c.description} points={c.points} isDecreasing={c.isDecreasing} solveHistory={c.solveHistory} />
+                            <ChallengeCard key={c.id} id={c.id} title={c.title} description={c.description} points={c.points} isDecreasing={c.isDecreasing} solveHistory={[]} />
                         ))}
                 </ChallengeSection>
             ))

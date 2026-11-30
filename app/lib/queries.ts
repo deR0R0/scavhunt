@@ -19,7 +19,6 @@ export async function getChallenges(showSolveHistory: boolean = true, isAdmin: b
         points: challenges.points,
         isDecreasing: challenges.isDecreasing,
         inputType: challenges.inputType,
-        ...(showSolveHistory ? { solveHistory: challenges.solveHistory } : {}),
         ...(isAdmin ? { answer: challenges.answer } : {}),
     }).from(challenges).where(isAdmin ? undefined : eq(challenges.isHidden, false))
 
