@@ -6,10 +6,14 @@ export async function proxy(request: NextRequest) {
     try {
         session = await auth.api.getSession({ headers: request.headers });
     } catch (err) {
+        console.error(err)
         return NextResponse.redirect(new URL("/error", request.url))
     }
 
     if(!session) {
+        if(request.nextUrl.pathname === "/") {
+            return NextResponse.next();
+        }
         return NextResponse.redirect(new URL("/", request.url));
     }
 
