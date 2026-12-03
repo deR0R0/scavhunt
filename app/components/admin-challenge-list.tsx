@@ -24,7 +24,7 @@ export async function AdminChallengeList() {
     if(!userPermissions.canManageChallenges) {
         redirect("/challenges")
     }
-    const allChallenges = await getChallenges(false, true)
+    const allChallenges = await getChallenges(true)
 
     return (
         <div className="w-full flex flex-col mt-5">

@@ -1,5 +1,8 @@
 import { db } from "@/app/db"
-import { challenges, inputTypeEnum } from "@/app/db/schema"
+import { challenges, inputTypeEnum, permissions } from "@/app/db/schema"
+import { auth } from "@/app/lib/auth"
+import { getIonUsernameFromSession } from "@/app/lib/queries"
+import { eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 
 type InputType = (typeof inputTypeEnum.enumValues)[number]
@@ -9,6 +12,18 @@ function isInputType(value: string): value is InputType {
 }
 
 export async function POST(request: Request) {
+    const session = await auth.api.getSession({ headers: request.headers })
+    if(!session) {
+        return NextResponse.redirect(new URL("/", request.url))
+    }
+
+    // check permissions
+    const adderIonID = await getIonUsernameFromSession(session.user.id)
+    const [perms] = await db.select({ canManageChallenges: permissions.canManageChallenges }).from(permissions).where(eq(permissions.ionID, adderIonID)).limit(1)
+    if(!perms.canManageChallenges)  {
+        return NextResponse.redirect(new URL("/challenges", request.url))
+    }
+
     const formData = await request.formData()
     const rawTitle = formData.get("title")
     const rawCategory = formData.get("category")

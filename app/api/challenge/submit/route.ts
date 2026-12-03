@@ -1,5 +1,7 @@
 import { db } from "@/app/db"
-import { challenges } from "@/app/db/schema"
+import { challenges, solves } from "@/app/db/schema"
+import { auth } from "@/app/lib/auth"
+import { getGradYearFromSession, getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 
@@ -16,6 +18,22 @@ export async function POST(request: Request) {
     }
 
     if(chall.answer == body.answer) {
+        // get the person
+        const solverSession = await auth.api.getSession({ headers: request.headers })
+        if(!solverSession) {
+            return NextResponse.json({ message: "Invalid Session" }, { status: 401 })
+        }
+        // get the person details
+        const solverIonID = await getIonUsernameFromSession(solverSession.user.id)
+        const solverGrad = solverSession.user.gradYear
+        // send to db!
+        await db.insert(solves).values({ 
+            challID: chall.id,
+            personSolved: solverIonID,
+            classOf: String(solverGrad),
+            pointsEarned: chall.points,
+            timeSolved: String(Math.floor(Date.now() / 1000))
+        })
         return NextResponse.json({ message: "Correct Answer!", correct: true }, { status: 200 })
     }
 

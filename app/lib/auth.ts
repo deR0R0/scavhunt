@@ -18,6 +18,11 @@ if(ION_CLIENT_SECRET === undefined) {
 
 export const auth = betterAuth({
     database: drizzleAdapter(db, { provider: "pg", schema }),
+    user: {
+        additionalFields: {
+            gradYear: { type: "number", required: false }
+        },
+    },
     plugins: [
         genericOAuth({
             config: [{
@@ -33,15 +38,18 @@ export const auth = betterAuth({
                     });
                     if (!res.ok) return null;
                     const profile = await res.json();
-
+                    console.log("New Sign Up! ", { name: profile.display_name, id: profile.ion_username, grad: profile.graduation_year })
                     return {
                         id: String(profile.ion_username),
                         name: profile.display_name,
-                        grad_year: String(profile.graduation_year),
                         email: `${profile.id}@ion.placeholder.invalid`, // store a fake email - we dont really need to store people's emails. if we need to later, it would be email: profile.tj_email
                         emailVerified: false,
+                        gradYear: Number(profile.graduation_year)
                     };
                 },
+                mapProfileToUser: (profile) => {
+                    return { gradYear: profile.gradYear }
+                }
             }],
         }),
         nextCookies(),

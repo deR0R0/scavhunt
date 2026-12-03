@@ -1,11 +1,18 @@
-import { getChallenges } from "../lib/queries"
+import { headers } from "next/headers";
+import { auth } from "../lib/auth";
+import { getChallenges, getChallengesWithSolves } from "../lib/queries"
 import ChallengeCard from "./challenge-card";
 import ChallengeSection from "./challenge-section";
+import { redirect } from "next/navigation";
 
 export default async function ChallengeList() {
     // yoink the challenges
-    const challenges = await getChallenges(true, false)
+    const challenges = await getChallengesWithSolves(false)
     const sortedChallenges = [...new Set(challenges.map((c) => c.category))]
+
+    // get ze person signed in
+    const session = await auth.api.getSession({ headers: await headers() })
+    if(!session) redirect("/");
 
     return (
         <div className="flex flex-col gap-y-10">
@@ -15,7 +22,16 @@ export default async function ChallengeList() {
                     {challenges
                         .filter((c) => c.category === category)
                         .map((c) => (
-                            <ChallengeCard key={c.id} id={c.id} title={c.title} description={c.description} points={c.points} isDecreasing={c.isDecreasing} solveHistory={[]} />
+                            <ChallengeCard
+                                key={c.id}
+                                id={c.id}
+                                title={c.title}
+                                description={c.description}
+                                isSolved={c.solves.some((solve) => solve.classOf == String(session.user.gradYear))}
+                                points={c.points}
+                                isDecreasing={c.isDecreasing}
+                                solveHistory={c.solves} 
+                            />
                         ))}
                 </ChallengeSection>
             ))

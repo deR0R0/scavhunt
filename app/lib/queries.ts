@@ -1,15 +1,20 @@
 import { db } from "@/app/db";
-import { challenges, permissions } from "@/app/db/schema";
+import { challenges, permissions, solves } from "@/app/db/schema";
 import { and, eq } from "drizzle-orm";
-import { account } from "../db/auth-schema";
+import { account, user } from "../db/auth-schema";
+import { SolveEntry } from "../components/challenge-card";
 
 export async function getIonUsernameFromSession(userId: string) {
-    const [row] = await db.select({ ionUsername: account.accountId }).from(account).where(and(eq(account.userId, userId), eq(account.providerId, "ion"))).limit(1)
-    return row.ionUsername
+   const [row] = await db.select({ ionUsername: account.accountId }).from(account).where(and(eq(account.userId, userId), eq(account.providerId, "ion"))).limit(1) 
+   return row.ionUsername
 }
 
-export async function getChallenges(showSolveHistory: boolean = true, isAdmin: boolean = false) {
-    // return all challenges
+export async function getGradYearFromSession(userId: string) {
+    const [row] = await db.select({ gradYear: user.gradYear }).from(user).where(eq(user.id, userId)).limit(1) 
+    return row.gradYear
+}
+
+export async function getChallenges(isAdmin: boolean = false) {
     const allChallenges = await db.select({
         id: challenges.id,
         category: challenges.category,
@@ -23,4 +28,23 @@ export async function getChallenges(showSolveHistory: boolean = true, isAdmin: b
     }).from(challenges).where(isAdmin ? undefined : eq(challenges.isHidden, false))
 
     return allChallenges
+}
+
+export async function getChallengesWithSolves(admin: boolean = false) {
+    const challs = await getChallenges(admin)
+
+    const solveHistory: SolveEntry[] = await db.select().from(solves)
+
+    // Group solves by challenge id
+    const solvesByChallenge = new Map<number, SolveEntry[]>()
+    for (const solve of solveHistory) {
+        const list = solvesByChallenge.get(solve.challID) ?? []
+        list.push(solve)
+        solvesByChallenge.set(solve.challID, list)
+    }
+
+    return challs.map((c) => ({
+        ...c,
+        solves: solvesByChallenge.get(c.id) ?? [],
+    }))
 }

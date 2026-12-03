@@ -21,6 +21,7 @@ export const solves = pgTable("solves", {
     personSolved: text().notNull(), // ion id: 2028rzhao1
     classOf: text().notNull(), // class of that solved, like 2028
     pointsEarned: integer().notNull(),
+    timeSolved: text().notNull(), // unix time
 })
 
 export const permissions = pgTable("permissions", {

@@ -11,9 +11,13 @@ notes:
 - used to not include solve history but now i am.
 - other input types is not here yet.
 */
-interface SolveEntry {
-    classOf: string;
-    points: number;
+export interface SolveEntry {
+    id: number,
+    challID: number,
+    personSolved: string, // ion id: 2028rzhao1
+    classOf: string, // class of that solved, like 2028
+    pointsEarned: number,
+    timeSolved: string, // unix time
 }
 
 interface ChallengeCardProps {
@@ -84,7 +88,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                 </span>
                 <div className="flex flex-col gap-3 mt-3">
                 {
-                    solveHistory.slice(0,3).map(({classOf, points}, index) => (
+                    solveHistory.slice(0,3).sort((a, b) => Number(a.timeSolved) - Number(b.timeSolved)).map(({id, challID, personSolved, classOf, pointsEarned, timeSolved}, index) => (
                         <div className="flex flex-row" key={classOf}>
                             <div className="flex w-10 h-5">
                                 <span className={`ml-auto ${index === 0 ? "text-[#FBBF24]" : (index === 1 ? "text-[#A3A3A3]" : index === 2 ? "text-[#CD7F32]" : "text-gray-500")}`}>
