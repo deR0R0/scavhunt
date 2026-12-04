@@ -5,6 +5,7 @@
     --foreground-color: #240046;
     --lighter-foreground-color: #3C096C;
     --highlight-color: #7B2CBF;
+    --highlight-color-lighter: #9757cf;
 }
 
 @theme {
@@ -15,6 +16,21 @@
     --color-text-primary: #DDD6FE;
     --color-lighter-foreground: var(--lighter-foreground-color);
     --color-highlight: var(--highlight-color);
+    --color-highlight-light: var(--highlight-color-lighter);
+
+
+    --animate-gradient-move-fast: gradient-move 1s linear infinite;
+    --animate-gradient-move-semifast: gradient-move 2s linear infinite;
+    --animate-gradient-move-semislow: gradient-move 3s linear infinite;
+    --animate-gradient-move-slow: gradient-move 4s linear infinite;
+    @keyframes gradient-move {
+        0% {
+            background-position: 0% 50%;
+        }
+        100% {
+            background-position: 200% 50%;
+        }
+    }
 }
 
 body {
