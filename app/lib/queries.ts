@@ -44,21 +44,21 @@ export async function getChallenges(isAdmin: boolean = false) {
     return response.challenges
 }
 
-export async function getChallengesWithSolves(admin: boolean = false) {
-    let start = Date.now()
-    const challs = await getChallenges(admin)
-
+export async function getChallengeSolves() {
+    "use cache"
     const solveHistory: SolveEntry[] = await db.select().from(solves)
-
-    // Group solves by challenge id
     const solvesByChallenge = new Map<number, SolveEntry[]>()
     for (const solve of solveHistory) {
         const list = solvesByChallenge.get(solve.challID) ?? []
         list.push(solve)
         solvesByChallenge.set(solve.challID, list)
     }
+    return solvesByChallenge
+}
 
-    console.log(Date.now()-start)
+export async function getChallengesWithSolves(admin: boolean = false) {
+    const challs = await getChallenges(admin)
+    const solvesByChallenge = await getChallengeSolves()
 
     return challs.map((c) => ({
         ...c,
