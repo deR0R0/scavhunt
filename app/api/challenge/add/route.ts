@@ -3,7 +3,7 @@ import { challenges, inputTypeEnum, permissions } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
 import { getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
-import { revalidateTag, updateTag } from "next/cache"
+import { revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
 type InputType = (typeof inputTypeEnum.enumValues)[number]

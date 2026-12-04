@@ -1,9 +1,4 @@
-import { headers } from "next/headers";
-import ChallengeCard, { ChallengeCardSkeleton } from "../components/challenge-card";
-import ChallengeSection from "../components/challenge-section";
-import { auth } from "../lib/auth";
-import { redirect } from "next/navigation";
-import { getChallenges } from "../lib/queries";
+import { ChallengeCardSkeleton } from "../components/challenge-card";
 import { Suspense } from "react";
 import ChallengeList from "../components/challenge-list";
 

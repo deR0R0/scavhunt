@@ -1,9 +1,9 @@
 import { db } from "@/app/db"
 import { challenges, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
-import { getGradYearFromSession, getIonUsernameFromSession } from "@/app/lib/queries"
+import { getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
-import { revalidateTag, updateTag } from "next/cache"
+import { revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
 export async function POST(request: Request) {

@@ -1,8 +1,5 @@
 'use client';
 
-import ChallengeCard from "./challenge-card";
-
-
 // this component should only be used in admin pages. it has database access
 export default function ChallengeAdd() {
     return (

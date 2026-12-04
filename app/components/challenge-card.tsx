@@ -1,9 +1,9 @@
 'use client';
 
 import confetti from "@hiseb/confetti";
-import { Check, ChevronDown, Send, SendHorizonal, TrendingDown } from "lucide-react";
+import { Check, Send, TrendingDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 /*

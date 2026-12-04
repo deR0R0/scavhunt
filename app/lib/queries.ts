@@ -1,5 +1,5 @@
 import { db } from "@/app/db";
-import { categories, challenges, permissions, solves } from "@/app/db/schema";
+import { categories, challenges, solves } from "@/app/db/schema";
 import { and, eq } from "drizzle-orm";
 import { cacheTag } from "next/cache";
 import { account, user } from "../db/auth-schema";

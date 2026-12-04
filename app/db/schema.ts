@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm";
-import { boolean, integer, jsonb, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
 
 export const inputTypeEnum = pgEnum("input_type", ["text"]) // more to come later :)
 
