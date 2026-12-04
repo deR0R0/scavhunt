@@ -4,8 +4,10 @@ import { getChallenges, getChallengesWithSolves } from "../lib/queries"
 import ChallengeCard from "./challenge-card";
 import ChallengeSection from "./challenge-section";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 export default async function ChallengeList() {
+    await connection()
     // yoink the challenges
     const challenges = await getChallengesWithSolves(false)
     const sortedChallenges = [...new Set(challenges.map((c) => c.category))]

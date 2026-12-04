@@ -14,7 +14,9 @@ export async function getGradYearFromSession(userId: string) {
     return row.gradYear
 }
 
-export async function getChallenges(isAdmin: boolean = false) {
+export async function getCachedChallenges(isAdmin: boolean) {
+    "use cache"
+
     const allChallenges = await db.select({
         id: challenges.id,
         category: challenges.category,
@@ -27,7 +29,19 @@ export async function getChallenges(isAdmin: boolean = false) {
         ...(isAdmin ? { answer: challenges.answer } : {}),
     }).from(challenges).where(isAdmin ? undefined : eq(challenges.isHidden, false))
 
-    return allChallenges
+    return { challenges: allChallenges, fetchedAt: Math.floor(Date.now() / 1000) }
+}
+
+export async function getChallenges(isAdmin: boolean = false) {
+    const response = await getCachedChallenges(isAdmin)
+
+    if(Math.floor(Date.now() / 1000) === response.fetchedAt) {
+        console.log("[CACHE MISS] Fetching from database. Last fetched @ ", response.fetchedAt)
+    } else {
+        console.log("[CACHE HIT] Last fetched @ ", response.fetchedAt) 
+    }
+    
+    return response.challenges
 }
 
 export async function getChallengesWithSolves(admin: boolean = false) {
