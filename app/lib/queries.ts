@@ -1,6 +1,7 @@
 import { db } from "@/app/db";
-import { challenges, permissions, solves } from "@/app/db/schema";
+import { categories, challenges, permissions, solves } from "@/app/db/schema";
 import { and, eq } from "drizzle-orm";
+import { cacheTag } from "next/cache";
 import { account, user } from "../db/auth-schema";
 import { SolveEntry } from "../components/challenge-card";
 
@@ -16,6 +17,7 @@ export async function getGradYearFromSession(userId: string) {
 
 export async function getCachedChallenges(isAdmin: boolean) {
     "use cache"
+    cacheTag("challenges")
 
     const allChallenges = await db.select({
         id: challenges.id,
@@ -34,7 +36,7 @@ export async function getCachedChallenges(isAdmin: boolean) {
 
 export async function getChallenges(isAdmin: boolean = false) {
     const response = await getCachedChallenges(isAdmin)
-
+    
     if(Math.floor(Date.now() / 1000) === response.fetchedAt) {
         console.log("[CACHE MISS] Fetching from database. Last fetched @ ", response.fetchedAt)
     } else {
@@ -46,6 +48,8 @@ export async function getChallenges(isAdmin: boolean = false) {
 
 export async function getChallengeSolves() {
     "use cache"
+    cacheTag("solves")
+
     const solveHistory: SolveEntry[] = await db.select().from(solves)
     const solvesByChallenge = new Map<number, SolveEntry[]>()
     for (const solve of solveHistory) {
@@ -64,4 +68,12 @@ export async function getChallengesWithSolves(admin: boolean = false) {
         ...c,
         solves: solvesByChallenge.get(c.id) ?? [],
     }))
+}
+
+export async function getCategoryDescriptions() {
+    "use cache"
+    cacheTag("categories")
+
+    const rows = await db.select({ name: categories.name, description: categories.description }).from(categories)
+    return Object.fromEntries(rows.map((r) => [r.name, r.description])) as Record<string, string>
 }

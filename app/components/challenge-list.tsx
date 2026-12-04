@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { auth } from "../lib/auth";
-import { getChallenges, getChallengesWithSolves } from "../lib/queries"
+import { getCategoryDescriptions, getChallenges, getChallengesWithSolves } from "../lib/queries"
 import ChallengeCard from "./challenge-card";
 import ChallengeSection from "./challenge-section";
 import { redirect } from "next/navigation";
@@ -11,6 +11,7 @@ export default async function ChallengeList() {
     // yoink the challenges
     const challenges = await getChallengesWithSolves(false)
     const sortedChallenges = [...new Set(challenges.map((c) => c.category))]
+    const categoryDescriptions = await getCategoryDescriptions()
 
     // get ze person signed in
     const session = await auth.api.getSession({ headers: await headers() })
@@ -20,7 +21,7 @@ export default async function ChallengeList() {
         <div className="flex flex-col gap-y-10">
         {
             sortedChallenges.map((category) => (
-                <ChallengeSection key={category} title={category} flavorText="haha">
+                <ChallengeSection key={category} title={category} flavorText={categoryDescriptions[category] ?? ""}>
                     {challenges
                         .filter((c) => c.category === category)
                         .map((c) => (

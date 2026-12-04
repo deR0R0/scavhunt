@@ -3,6 +3,7 @@ import { challenges, inputTypeEnum, permissions } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
 import { getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
+import { revalidateTag, updateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
 type InputType = (typeof inputTypeEnum.enumValues)[number]
@@ -76,6 +77,9 @@ export async function POST(request: Request) {
         isDecreasing: isDecreasing,
         isHidden: isHidden,
     })
+
+    // invalidate the cache rq
+    revalidateTag("challenges", { expire: 0 })
 
     return NextResponse.redirect(new URL("/admin", request.url))
 }

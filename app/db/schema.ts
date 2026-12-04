@@ -15,6 +15,12 @@ export const challenges = pgTable("challenges", {
     answer: text().notNull(),
 })
 
+export const categories = pgTable("categories", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    name: text().notNull().unique(), // matches challenges.category
+    description: text().notNull().default(""),
+})
+
 export const solves = pgTable("solves", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     challID: integer().notNull(),

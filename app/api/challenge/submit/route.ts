@@ -3,6 +3,7 @@ import { challenges, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
 import { getGradYearFromSession, getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
+import { revalidateTag, updateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
 export async function POST(request: Request) {
@@ -34,6 +35,8 @@ export async function POST(request: Request) {
             pointsEarned: chall.points,
             timeSolved: String(Math.floor(Date.now() / 1000))
         })
+        // invalidate cache
+        revalidateTag("solves", { expire: 0 })
         return NextResponse.json({ message: "Correct Answer!", correct: true }, { status: 200 })
     }
 

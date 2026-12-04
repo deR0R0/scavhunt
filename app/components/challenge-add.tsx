@@ -12,7 +12,7 @@ export default function ChallengeAdd() {
                     <h1 className="text-2xl">Add a Challenge</h1>
                 </div>
                 <div className="flex flex-row h-[95%]">
-                    <form className="w-[50%] overflow-y-scroll overflow-x-hidden scrollbar-thin scrollbar-track-lighter-foreground scrollbar-thumb-highlight flex flex-row flex-wrap [&_input]:bg-lighter-foreground [&_input]:px-2 [&_input]:py-1 [&_input]:rounded-lg [&_input]:outline-none [&_input]:placeholder:text-text-primary/20 gap-20 mt-10 [&>div]:flex [&>div]:flex-col [&_input]:mt-auto" action="/api/challenge/add" method="POST">
+                    <form className="w-full overflow-y-scroll overflow-x-hidden scrollbar-thin scrollbar-track-lighter-foreground scrollbar-thumb-highlight flex flex-row flex-wrap [&_input]:bg-lighter-foreground [&_input]:px-2 [&_input]:py-1 [&_input]:rounded-lg [&_input]:outline-none [&_input]:placeholder:text-text-primary/20 gap-20 mt-10 [&>div]:flex [&>div]:flex-col [&_input]:mt-auto" action="/api/challenge/add" method="POST">
                         <div className="w-50">
                             <h3 className="text-xl">Challenge Title</h3>
                             <p className="text-sm text-text-primary/50 mb-3">This will be displayed at the top of your challenge</p>
