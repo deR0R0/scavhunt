@@ -2,26 +2,31 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "./app/lib/auth";
 
 export async function proxy(request: NextRequest) {
-    var session;
+    var result;
     try {
-        session = await auth.api.getSession({ headers: request.headers });
+        result = await auth.api.getSession({ headers: request.headers, returnHeaders: true });
     } catch (err) {
         console.error(err)
         return NextResponse.redirect(new URL("/error", request.url))
     }
 
-    if(!session) {
-        if(request.nextUrl.pathname === "/") {
-            return NextResponse.next();
-        }
-        return NextResponse.redirect(new URL("/", request.url));
+    const { headers: authHeaders, response: session } = result;
+    const { pathname } = request.nextUrl
+
+    let res: NextResponse
+    if(!session && pathname !== "/") {
+        res = NextResponse.redirect(new URL("/", request.url));
+    } else if (session && pathname === "/") {
+        res = NextResponse.redirect(new URL("/challenge", request.url))
+    } else {
+        res = NextResponse.next()
     }
 
-    if(request.nextUrl.pathname === "/") {
-        return NextResponse.redirect(new URL("/challenges", request.url))
+    for(const cookie of authHeaders.getSetCookie()) {
+        res.headers.append("set-cookie", cookie);
     }
 
-    return NextResponse.next();
+    return res
 }
 
 export const config = {

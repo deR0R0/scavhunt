@@ -45,6 +45,7 @@ export async function getChallenges(isAdmin: boolean = false) {
 }
 
 export async function getChallengesWithSolves(admin: boolean = false) {
+    let start = Date.now()
     const challs = await getChallenges(admin)
 
     const solveHistory: SolveEntry[] = await db.select().from(solves)
@@ -56,6 +57,8 @@ export async function getChallengesWithSolves(admin: boolean = false) {
         list.push(solve)
         solvesByChallenge.set(solve.challID, list)
     }
+
+    console.log(Date.now()-start)
 
     return challs.map((c) => ({
         ...c,

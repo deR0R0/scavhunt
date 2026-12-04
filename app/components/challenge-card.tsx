@@ -122,3 +122,29 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
         </div>
     )
 }
+
+export function ChallengeCardSkeleton() {
+    return (
+        <div className="w-full flex flex-col bg-foreground max-w-90 min-h-90 rounded-lg p-3 drop-shadow-[0px_0px_15px_var(--foreground-color)] animate-pulse">
+            <div className="flex flex-row items-start justify-between gap-3">
+                <div className="h-8 w-2/3 bg-lighter-foreground rounded-md"/>
+                <div className="h-9 w-16 bg-lighter-foreground rounded-xl shrink-0"/>
+            </div>
+            <div className="flex flex-col gap-2 mt-3">
+                <div className="h-3 w-full bg-lighter-foreground rounded"/>
+                <div className="h-3 w-4/5 bg-lighter-foreground rounded"/>
+            </div>
+            <div className="bg-lighter-foreground w-full h-px my-5"/>
+            <div className="flex flex-col gap-3 mb-8">
+                <div className="h-4 w-24 bg-lighter-foreground rounded"/>
+                {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-6 w-full bg-lighter-foreground rounded-md"/>
+                ))}
+            </div>
+            <div className="mt-auto mb-2 flex flex-row items-center gap-2 h-8">
+                <div className="h-8 w-full bg-lighter-foreground rounded-md"/>
+                <div className="h-8 w-10 bg-lighter-foreground rounded-xl shrink-0"/>
+            </div>
+        </div>
+    )
+}

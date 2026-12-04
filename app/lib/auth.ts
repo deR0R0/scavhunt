@@ -18,6 +18,12 @@ if(ION_CLIENT_SECRET === undefined) {
 
 export const auth = betterAuth({
     database: drizzleAdapter(db, { provider: "pg", schema }),
+    session: {
+        cookieCache: {
+            enabled: true,
+            maxAge: 5 * 60, // 5 * 60 minutes = 5 minute long cache
+        }
+    },
     user: {
         additionalFields: {
             gradYear: { type: "number", required: false }
