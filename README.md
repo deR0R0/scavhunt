@@ -4,6 +4,8 @@
 
 This repository holds the code that runs the scav hunt website. If you have any questions, contact the current webmaster.
 
+As a note, some files may have comments and some may not. If you're curious, implementation stuff is in this readme down below, don't try to read the comments.
+
 ## Local Dev Environment Setup
 
 This website runs Next.js 16.4.6, drizzle with postgres. The following is the suggested way of setting up the environment.
@@ -22,6 +24,19 @@ This website runs Next.js 16.4.6, drizzle with postgres. The following is the su
 
 ## Privacy Policy
 This site only collects Ion information such as your Ion username, Ion id, and your full name. Scavcomm has the right to remove your permission to solve challenges if found cheating.
+
+## Implementation/Stuff
+- (obviously) The app source code is in `./app`
+- there is a `drizzle` folder for database migrations
+- there are ~7 actual page contents, `admin`, `challenges`, `profile`, `leaderboard`, `scavdle`, `profile`, `/` (which is login)
+- each challenge card has their own respective id that they will submit to at the api endpoint `/api/challenge/submit` which checks their answer with db
+- admins can add challenges on the admin page, which submits a form to `/api/challenge/add` (which also checks their permissions)
+- category editing can be found at `/api/category/edit` where the description can be changed
+- speaking of category, it's handled weirdly. it's a seperate table in the database so some funky stuff is going on there
+- `/challenges` loads all challenges (as long as they're not hidden) and renders it. it is cached with next.js's default cache timings (5 minutes?)
+- `/challenges` also loads solves and renders it as well. it's also cached with the default cache timings
+- shared db queries is stored in `./app/lib/queries.ts`. other queries are hard coded in api routes.
+- i probably missed a lot. just clone this repo and ask claude & gpt. my job is gonna get replaced either way.
 
 ## Contribute?
 Contributions are welcome. Fully AI-automated contributions are not, if your pull request is found fully automated (without a human on the other end), it will be immediately closed without discussion.
