@@ -52,7 +52,13 @@ export async function AdminChallengeList() {
                             <td>{c.category}</td>
                             <td>{c.description}</td>
                             <td>{c.inputType}</td>
-                            <td>{String(c.answer ?? "")}</td>
+                            <td>
+                                <div className="blur-sm hover:blur-none duration-300">
+                                    {
+                                        String(c.answer ?? "")
+                                    }
+                                </div>
+                            </td>
                             <td>{c.points}</td>
                             <td>{c.isDecreasing ? "Yes" : "No"}</td>
                             <td>{c.isHidden ? "Yes" : "No"}</td>
