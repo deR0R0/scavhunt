@@ -30,7 +30,7 @@ export async function AdminChallengeList() {
 
     return (
         <div className="w-full flex flex-col mt-5">
-            <table border={1} cellPadding={8}>
+            <table className="w-full border-collapse text-left [&_th]:border [&_td]:border [&_th]:p-2 [&_td]:p-2 [&_th]:text-left [&_td]:align-top [&_th]:align-top">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -60,7 +60,13 @@ export async function AdminChallengeList() {
                     ))}
                 </tbody>
             </table>
-            <h2 className="text-2xl mt-10">Category Descriptions</h2>
+            <div className="flex flex-row gap-5">
+                <AddChallengeMenu>
+                    <ChallengeAdd/>
+                </AddChallengeMenu>
+            </div>
+            <h2 className="text-2xl mt-10 mb-1">Category Descriptions</h2>
+            <p className="text-text-primary/30 mb-3">Change category descriptions here. Requires the "Manage Challenges" permission.</p>
             <div className="flex flex-col gap-3 mt-3">
                 {allCategories.map((category) => (
                     <form key={category} action="/api/category/edit" method="POST" className="flex flex-row items-center gap-3">
@@ -70,11 +76,6 @@ export async function AdminChallengeList() {
                         <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground">Save</button>
                     </form>
                 ))}
-            </div>
-            <div className="flex flex-row mt-10 gap-5">
-                <AddChallengeMenu>
-                    <ChallengeAdd/>
-                </AddChallengeMenu>
             </div>
         </div>
     )

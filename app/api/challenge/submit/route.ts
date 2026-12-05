@@ -1,5 +1,5 @@
 import { db } from "@/app/db"
-import { challenges, solves } from "@/app/db/schema"
+import { challenges, permissions, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
 import { getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
@@ -27,6 +27,11 @@ export async function POST(request: Request) {
         // get the person details
         const solverIonID = await getIonUsernameFromSession(solverSession.user.id)
         const solverGrad = solverSession.user.gradYear
+        // check perms
+        const [perms] = await db.select({ canSolveChallenges: permissions.canSolveChallenges }).from(permissions).where(eq(permissions.ionID, solverIonID)).limit(1);
+        if(!perms.canSolveChallenges) {
+            return NextResponse.json({ message: "You are banned from solving challenges." }, { status: 403 })
+        }
         // send to db!
         await db.insert(solves).values({ 
             challID: chall.id,
