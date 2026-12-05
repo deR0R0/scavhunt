@@ -7,6 +7,19 @@ import { revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
 export async function POST(request: Request) {
+    // get the person
+    const solverSession = await auth.api.getSession({ headers: request.headers })
+    if(!solverSession) {
+        return NextResponse.json({ message: "Invalid Session" }, { status: 401 })
+    }
+
+    // check banned?
+    const solverIonID = await getIonUsernameFromSession(solverSession.user.id)
+    const [perms] = await db.select({ canSolveChallenges: permissions.canSolveChallenges }).from(permissions).where(eq(permissions.ionID, solverIonID)).limit(1);
+    if(perms && !perms.canSolveChallenges) {
+        return NextResponse.json({ message: "You are banned from solving challenges." }, { status: 403 })
+    }
+
     const body = await request.json()
     if(!body.challengeID || !body.answer) {
         return NextResponse.json({ message: "Malformed submission" }, { status: 400 })
@@ -19,19 +32,8 @@ export async function POST(request: Request) {
     }
 
     if(chall.answer == body.answer) {
-        // get the person
-        const solverSession = await auth.api.getSession({ headers: request.headers })
-        if(!solverSession) {
-            return NextResponse.json({ message: "Invalid Session" }, { status: 401 })
-        }
         // get the person details
-        const solverIonID = await getIonUsernameFromSession(solverSession.user.id)
         const solverGrad = solverSession.user.gradYear
-        // check perms
-        const [perms] = await db.select({ canSolveChallenges: permissions.canSolveChallenges }).from(permissions).where(eq(permissions.ionID, solverIonID)).limit(1);
-        if(!perms.canSolveChallenges) {
-            return NextResponse.json({ message: "You are banned from solving challenges." }, { status: 403 })
-        }
         // send to db!
         await db.insert(solves).values({ 
             challID: chall.id,

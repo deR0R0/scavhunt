@@ -51,7 +51,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                 body: JSON.stringify({ challengeID: id, answer: userAnswer })
             })
 
-            if(!res.ok) {
+            if(!res.ok && res.status !== 403) {
                 return;
             }
 
