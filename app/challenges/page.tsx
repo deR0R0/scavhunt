@@ -10,7 +10,9 @@ export default async function Challenges() {
             <div className="m-4 mt-10">
                 <h1 className="mb-1 text-2xl">Leaderboard</h1>
                 <p className="mb-2 text-text-primary/30">Class of 2028 better be winning right now...</p>
-                <LeaderboardWidget/>
+                <Suspense fallback={<div className="w-[50%] h-40 bg-foreground rounded-xl animate-pulse"/>}>
+                    <LeaderboardWidget/>
+                </Suspense>
             </div>
             <div className="m-4 mt-5">
                 <Suspense fallback={
