@@ -25,10 +25,10 @@ export default async function LeaderboardWidget() {
             {
                 ranked.map(([classOf, points], i) => (
                     <div key={classOf} className="flex items-center gap-2">
-                        <span className="mx-2 shrink-0">{classOf}</span>
+                        <span className={`mx-1 w-10 shrink-0 text-${i === 0 ? "[#FBBF24]" : (i === 1 ? "[#A3A3A3]" : (i === 2 ? "[#CD7F32]" : "gray-500"))}`}>{classOf}</span>
                         <div className="flex-1">
                             <div
-                                className={`h-4 rounded bg-linear-to-r from-highlight from-0% via-highlight-light via-70% to-highlight to-100% bg-size-[200%_auto] ${i === 0 ? "animate-gradient-move-fast" : (i === 1 ? "animate-gradient-move-semifast" : (i === 2 ? "animate-gradient-move-semislow" : "animate-gradient-move-slow"))}`}
+                                className={`h-4 rounded bg-linear-to-r from-highlight from-0% via-highlight-light via-70% to-highlight to-100% bg-size-[200%_auto] animate-gradient-${i === 0 ? "move-fast" : (i === 1 ? "move-semifast" : (i === 2 ? "move-semislow" : "move-slow"))}`}
                                 style={{ width: `${(points / maxPoints) * 100}%` }}
                             />
                         </div>

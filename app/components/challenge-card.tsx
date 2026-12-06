@@ -91,7 +91,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                     solveHistory.slice(0,3).sort((a, b) => Number(a.timeSolved) - Number(b.timeSolved)).map(({id, challID, personSolved, classOf, pointsEarned, timeSolved}, index) => (
                         <div className="flex flex-row" key={classOf}>
                             <div className="flex w-10 h-5">
-                                <span className={`ml-auto ${index === 0 ? "text-[#FBBF24]" : (index === 1 ? "text-[#A3A3A3]" : index === 2 ? "text-[#CD7F32]" : "text-gray-500")}`}>
+                                <span className={`ml-auto text-${index === 0 ? "[#FBBF24]" : (index === 1 ? "[#A3A3A3]" : index === 2 ? "[#CD7F32]" : "gray-500")}`}>
                                     {index+1}{index === 0 ? "st" : (index === 1 ? "nd" : index === 2 ? "rd" : "th")}
                                 </span>
                             </div>
