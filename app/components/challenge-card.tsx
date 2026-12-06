@@ -68,7 +68,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
     }
 
     return (
-        <div className={`@container w-full flex flex-col ${!isSolved ? "bg-foreground" : "bg-lighter-foreground"} max-w-90 min-h-90 rounded-lg p-3 drop-shadow-[0px_0px_15px_var(${!isSolved ? "--foreground-color" : "--lighter-foreground-color"})]`}>
+        <div className={`@container w-full flex flex-col ${!isSolved ? "bg-foreground" : "bg-lighter-foreground"} max-w-90 md:min-h-90 min-h-20 md:mx-0 mx-auto rounded-lg p-3 drop-shadow-[0px_0px_15px_var(${!isSolved ? "--foreground-color" : "--lighter-foreground-color"})]`}>
             <div className="challenge-card-header flex flex-row items-start justify-between gap-3">
                 <h2 className="min-w-0 text-[clamp(1.25rem,6.5cqi,1.875rem)] wrap-break-word">{title}</h2>
                 <div className="text-2xl bg-highlight drop-shadow-[0px_0px_5px_var(--highlight-color)] px-3 py-1 rounded-xl shrink-0 flex flex-row gap-2 items-center">
@@ -86,7 +86,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                         solveHistory.length === 0 ? "No Solves - you should be the first!" : solveHistory.length >= 4 ? "Fully Solved" : `${solveHistory.length} Solves`
                     }
                 </span>
-                <div className="flex flex-col gap-3 mt-3">
+                <div className="md:flex hidden flex-col gap-3 mt-3">
                 {
                     solveHistory.slice(0,3).sort((a, b) => Number(a.timeSolved) - Number(b.timeSolved)).map(({id, challID, personSolved, classOf, pointsEarned, timeSolved}, index) => (
                         <div className="flex flex-row" key={classOf}>

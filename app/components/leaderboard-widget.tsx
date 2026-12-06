@@ -21,7 +21,7 @@ export default async function LeaderboardWidget() {
     const maxPoints = Math.max(...Object.values(points), 1)
 
     return (
-        <div className="flex flex-col w-[50%] h-40 bg-foreground rounded-xl p-3 gap-y-1">
+        <div className="flex flex-col max-w-150 h-40 bg-foreground rounded-xl p-3 gap-y-1">
             {
                 ranked.map(([classOf, points], i) => (
                     <div key={classOf} className="flex items-center gap-2">
