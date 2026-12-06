@@ -7,6 +7,7 @@ import { permissions } from "../db/schema";
 import { eq } from "drizzle-orm";
 import ChallengeAdd from "./challenge-add";
 import AddChallengeMenu from "./admin-add-challenge-menu";
+import AdminChallengeTable from "./admin-challenge-table";
 
 export async function AdminChallengeList() {
     // load all the current challenges
@@ -30,42 +31,7 @@ export async function AdminChallengeList() {
 
     return (
         <div className="w-full flex flex-col mt-5">
-            <table className="w-full border-collapse text-left [&_th]:border [&_td]:border [&_th]:p-2 [&_td]:p-2 [&_th]:text-left [&_td]:align-top [&_th]:align-top">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Title</th>
-                        <th>Category</th>
-                        <th>Description</th>
-                        <th>Input Type</th>
-                        <th>Answer</th>
-                        <th>Points</th>
-                        <th>Decreasing</th>
-                        <th>Hidden</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {allChallenges.map((c) => (
-                        <tr key={c.id}>
-                            <td>{c.id}</td>
-                            <td>{c.title}</td>
-                            <td>{c.category}</td>
-                            <td>{c.description}</td>
-                            <td>{c.inputType}</td>
-                            <td>
-                                <div className="blur-sm hover:blur-none duration-300">
-                                    {
-                                        String(c.answer ?? "")
-                                    }
-                                </div>
-                            </td>
-                            <td>{c.points}</td>
-                            <td>{c.isDecreasing ? "Yes" : "No"}</td>
-                            <td>{c.isHidden ? "Yes" : "No"}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            <AdminChallengeTable allChallenges={allChallenges}/>
             <div className="flex flex-row gap-5">
                 <AddChallengeMenu>
                     <ChallengeAdd/>

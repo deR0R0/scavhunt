@@ -15,14 +15,14 @@ function isInputType(value: string): value is InputType {
 export async function POST(request: Request) {
     const session = await auth.api.getSession({ headers: request.headers })
     if(!session) {
-        return NextResponse.redirect(new URL("/", request.url))
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     // check permissions
     const adderIonID = await getIonUsernameFromSession(session.user.id)
     const [perms] = await db.select({ canManageChallenges: permissions.canManageChallenges }).from(permissions).where(eq(permissions.ionID, adderIonID)).limit(1)
     if(!perms.canManageChallenges)  {
-        return NextResponse.redirect(new URL("/challenges", request.url))
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
     const formData = await request.formData()
@@ -81,5 +81,5 @@ export async function POST(request: Request) {
     // invalidate the cache rq
     revalidateTag("challenges", { expire: 0 })
 
-    return NextResponse.redirect(new URL("/admin", request.url))
+    return NextResponse.json({ error: "None" }, { status: 200 })
 }
