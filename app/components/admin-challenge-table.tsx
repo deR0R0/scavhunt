@@ -40,7 +40,7 @@ export default function AdminChallengeTable({ allChallenges } : Props) {
     return (
         <>
             <div className="w-full overflow-x-auto rounded-xl border-3 border-foreground">
-                <table className="w-full min-w-[1200px] border-collapse text-left [&_:is(th,td)]:border-foreground [&_:is(th,td)]:border-3 [&_:is(th,td)]:p-2 [&_:is(th,td)]:align-top [&_th]:text-left [&_thead_tr:first-child_th]:border-t-0 [&_tbody_tr:last-child_td]:border-b-0 [&_:is(th,td):first-child]:border-l-0 [&_:is(th,td):last-child]:border-r-0">
+                <table className="w-full min-w-300 border-collapse text-left [&_:is(th,td)]:border-foreground [&_:is(th,td)]:border-3 [&_:is(th,td)]:p-2 [&_:is(th,td)]:align-top [&_th]:text-left [&_thead_tr:first-child_th]:border-t-0 [&_tbody_tr:last-child_td]:border-b-0 [&_:is(th,td):first-child]:border-l-0 [&_:is(th,td):last-child]:border-r-0">
                     <thead>
                         <tr>
                             <th>ID</th>
