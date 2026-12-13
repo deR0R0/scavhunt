@@ -81,5 +81,7 @@ export async function POST(request: Request) {
     // invalidate the cache rq
     revalidateTag("challenges", { expire: 0 })
 
+    console.log(`${adderIonID} added a new challenge "${rawTitle}" to the board`)
+
     return NextResponse.json({ error: "None" }, { status: 200 })
 }

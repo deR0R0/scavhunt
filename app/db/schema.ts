@@ -29,6 +29,14 @@ export const solves = pgTable("solves", {
     timeSolved: text().notNull(), // unix time
 })
 
+export const scavdle = pgTable("scavdle", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    personRolled: text().notNull(),
+    valueRolled: integer().notNull(),
+    entropyPoints: integer().notNull(),
+    timeRolled: text().notNull()
+})
+
 export const permissions = pgTable("permissions", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     ionID: text().notNull(), // no, this should not be a primary key.
@@ -38,7 +46,7 @@ export const permissions = pgTable("permissions", {
 })
 
 
-// add later?
+// add later? - could also source from other tables
 //export const individual_statistics = pgTable("individual_statistics", {
 
 //})

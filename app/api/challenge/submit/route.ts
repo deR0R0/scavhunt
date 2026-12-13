@@ -47,5 +47,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ message: "Correct Answer!", correct: true }, { status: 200 })
     }
 
+    console.log(`${solverIonID} attempted a solve for challenge id ${chall.id} with the answer ${body.answer} while the correct answer is ${chall.answer}`)
+
     return NextResponse.json({ message: "Incorrect Answer", correct: false }, { status: 200 })
 }

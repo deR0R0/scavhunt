@@ -1,11 +1,21 @@
+import { db } from "@/app/db";
+import { scavdle } from "@/app/db/schema";
+import { auth } from "@/app/lib/auth";
 import { getEP } from "@/app/lib/ep";
-import { NextRequest, NextResponse } from "next/server";
+import { getIonUsernameFromSession } from "@/app/lib/queries";
+import { after, NextRequest, NextResponse } from "next/server";
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY
 
 export async function POST(request: NextRequest) {
     if(!TURNSTILE_SECRET) {
         return NextResponse.json({ message: "Turnstile not setup correct." }, { status: 500 })
+    }
+
+    // check their session
+    const session = await auth.api.getSession({ headers: request.headers })
+    if(!session) {
+        return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
     }
 
     const data = await request.json()
@@ -41,6 +51,19 @@ export async function POST(request: NextRequest) {
     // generate their random number
     const number = Math.floor(Math.random() * 1_000_001)
     const ep = getEP(number)
+
+    // send to db!
+    const personRolled = await getIonUsernameFromSession(session.user.id)
+    after(async () => {
+        await db.insert(scavdle).values({
+            personRolled: personRolled,
+            valueRolled: number,
+            entropyPoints: ep,
+            timeRolled: String(Math.floor(Date.now() / 1000))
+        })
+    });
+
+    console.log(`Student ${personRolled} rolled a ${number} and got entropy points ${ep} at ${Math.floor(Date.now() / 1000)}`)
 
     return NextResponse.json({ message: `Rolled a ${number}. EP: ${ep}`, number: number, points: ep }, { status: 200 })
 }
