@@ -6,6 +6,9 @@ This repository holds the code that runs the scav hunt website. If you have any 
 
 As a note, some files may have comments and some may not. If you're curious, implementation stuff is in this readme down below, don't try to read the comments.
 
+## Demo (unfinished)
+https://github.com/user-attachments/assets/e04a599d-c9f4-4231-bb50-6d4da4901772
+
 ## Local Dev Environment Setup
 
 This website runs Next.js 16.4.6, drizzle with postgres. The following is the suggested way of setting up the environment.
