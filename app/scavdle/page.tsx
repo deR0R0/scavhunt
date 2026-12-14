@@ -3,7 +3,7 @@
 import GradientWaves, { GradientWavesHandle } from "@/components/GradientWaves";
 import React, { useEffect, useRef, useState } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
-import { createTimeline } from "animejs";
+import { createTimeline, easings } from "animejs";
 
 // u can change these values to fine tune the animation stuff
 // just wanted to make it easier. (whoever the webmaster is)
@@ -22,6 +22,7 @@ export default function Scavdle() {
     const preContainerRef = useRef<HTMLDivElement>(null);
     const afterContainerRef = useRef<HTMLDivElement>(null);
     const digitsRef = useRef<HTMLDivElement>(null);
+    const leaderboardRef = useRef<HTMLDivElement>(null);
 
     const [roll, setRoll] = useState<{ digits: string[]; entropy: number } | null>(null);
     const [isRevealing, setIsRevealing] = useState(false);
@@ -35,9 +36,10 @@ export default function Scavdle() {
         const preEl = preContainerRef.current;
         const afterEl = afterContainerRef.current;
         const digitsEl = digitsRef.current;
-        if (!roll || !preEl || !afterEl || !digitsEl) return;
+        const leaderboardEl = leaderboardRef.current;
+        if (!roll || !preEl || !afterEl || !digitsEl || !leaderboardEl) return;
 
-        const tl = createTimeline({ onComplete: () => setIsRevealing(false) });
+        const tl = createTimeline();
 
         tl.add(preEl, { opacity: 0, duration: 500, delay: 1000 })
             .set(preEl, { display: "none" })
@@ -66,6 +68,17 @@ export default function Scavdle() {
                 duration: 400,
             }, `spin+=${lockAt}`);
         });
+
+        tl.call(() => {
+            setIsRevealing(false); // make sure this is false, not true
+        });
+
+        tl.add(leaderboardEl, {
+            width: "500px",
+            ease: easings.spring({bounce: .25}),
+            delay: 1700,
+            duration: 1000
+        })
 
         return () => { tl.revert(); };
     }, [roll]);
@@ -149,26 +162,30 @@ export default function Scavdle() {
                             Turn Off Background
                         </button>
                     </div>
-                    <div style={{ display: "none" }} ref={afterContainerRef} className="flex-1 flex-col items-center justify-center gap-3">
-                        <div ref={digitsRef} className="flex items-center justify-center gap-1 text-6xl font-bold">
+                    <div style={{ display: "none" }} ref={afterContainerRef} className="flex-1 flex-row gap-3">
+                        <div className="flex flex-col items-center justify-center flex-1">
+                            <div ref={digitsRef} className="flex items-center justify-center gap-1 text-6xl font-bold">
+                                {
+                                    roll?.digits.map((_, i) => (
+                                        <span key={i} className="inline-block min-w-[1ch] text-center">
+                                            1
+                                        </span>
+                                    ))
+                                }
+                            </div>
                             {
-                                roll?.digits.map((_, i) => (
-                                    <span key={i} className="inline-block min-w-[1ch] text-center">
-                                        1
-                                    </span>
-                                ))
+                                roll && (
+                                    <p className="text-sm text-text-primary/60 mt-3">
+                                        {isRevealing ? "Randomizing Rolling Entropy..." : `Entropy: ${roll.entropy}`}
+                                    </p>
+                                )
                             }
                         </div>
-                        {
-                            roll && (
-                                <p className="text-sm text-text-primary/60">
-                                    {isRevealing ? "Randomizing Rolling Entropy..." : `Entropy: ${roll.entropy}`}
-                                </p>
-                            )
-                        }
-                    </div>
-                    <div>
-
+                        <div ref={leaderboardRef} style={{width: "0px"}} className="flex flex-col">
+                            <div className="flex flex-col flex-1 backdrop-blur-xl rounded-xl bg-text-primary/10 p-5">
+                                <h1 className="text-xl">Leaderboard</h1>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

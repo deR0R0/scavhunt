@@ -32,6 +32,7 @@ export const solves = pgTable("solves", {
 export const scavdle = pgTable("scavdle", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     personRolled: text().notNull(),
+    classOf: text().notNull(),
     valueRolled: integer().notNull(),
     entropyPoints: integer().notNull(),
     timeRolled: text().notNull()

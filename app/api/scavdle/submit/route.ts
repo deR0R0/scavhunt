@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
     after(async () => {
         await db.insert(scavdle).values({
             personRolled: personRolled,
+            classOf: String(session.user.gradYear),
             valueRolled: number,
             entropyPoints: ep,
             timeRolled: String(Math.floor(Date.now() / 1000))

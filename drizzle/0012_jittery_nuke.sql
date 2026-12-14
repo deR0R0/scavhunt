@@ -1,0 +1,1 @@
+ALTER TABLE "scavdle" ADD COLUMN "classOf" text NOT NULL;
