@@ -17,7 +17,7 @@ export async function proxy(request: NextRequest) {
     if(!session && pathname !== "/") {
         res = NextResponse.redirect(new URL("/", request.url));
     } else if (session && pathname === "/") {
-        res = NextResponse.redirect(new URL("/challenge", request.url))
+        res = NextResponse.redirect(new URL("/challenges", request.url))
     } else {
         res = NextResponse.next()
     }

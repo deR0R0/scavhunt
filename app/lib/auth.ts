@@ -4,6 +4,7 @@ import { db } from "@/app/db/index"
 import { genericOAuth } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import * as schema from "@/app/db/auth-schema"
+import { DEMO_ENABLED } from "@/app/lib/demo-config"
 
 const ION_CLIENT_ID = process.env.ION_OAUTH_CLIENT_ID;
 const ION_CLIENT_SECRET = process.env.ION_OAUTH_CLIENT_SECRET;
@@ -18,6 +19,10 @@ if(ION_CLIENT_SECRET === undefined) {
 
 export const auth = betterAuth({
     database: drizzleAdapter(db, { provider: "pg", schema }),
+    emailAndPassword: {
+        enabled: DEMO_ENABLED, // only used by the demo account
+        disableSignUp: true,
+    },
     session: {
         cookieCache: {
             enabled: true,
