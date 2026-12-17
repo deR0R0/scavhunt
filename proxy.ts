@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
     try {
         result = await auth.api.getSession({ headers: request.headers, returnHeaders: true });
     } catch (err) {
-        console.error(err)
+        console.error("Error while trying to verify a user's session: "+err);
         return NextResponse.redirect(new URL("/error", request.url))
     }
 
@@ -17,8 +17,12 @@ export async function proxy(request: NextRequest) {
     if(!session && pathname !== "/") {
         res = NextResponse.redirect(new URL("/", request.url));
     } else if (session && pathname === "/") {
+        console.log(`Redirected ${session.user.name} from / to /challenges`)
         res = NextResponse.redirect(new URL("/challenges", request.url))
     } else {
+        if(session) {
+            console.log(`Recieved a request from ${session.user.name}`)
+        }
         res = NextResponse.next()
     }
 
