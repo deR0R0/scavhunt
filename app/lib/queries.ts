@@ -1,9 +1,10 @@
 import { db } from "@/app/db";
-import { categories, challenges, scavdle, solves } from "@/app/db/schema";
-import { and, eq } from "drizzle-orm";
+import { categories, challenges, scavdle, scavdleWins, solves } from "@/app/db/schema";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { cacheTag } from "next/cache";
 import { account, user } from "../db/auth-schema";
 import { SolveEntry } from "../components/challenge-card";
+import { ScavdleRoll } from "../scavdle/page";
 
 // note: this file is mostly for db queries or db-related stuff. not other stuff!
 
@@ -80,6 +81,46 @@ export async function getCategoryDescriptions() {
     return Object.fromEntries(rows.map((r) => [r.name, r.description])) as Record<string, string>
 }
 
+// scavdle
+const POINTS_BY_PLACE = [5, 3, 2, 1, 1, 1, 1]
+
+function rankClasses(rolls: ScavdleRoll[]) {
+    const bestByClass = new Map<string, ScavdleRoll>()
+    for(const roll of rolls) {
+        const best = bestByClass.get(roll.classOf)
+        if(!best || roll.entropyPoints > best.entropyPoints) {
+            bestByClass.set(roll.classOf, roll)
+        }
+    }
+    return [...bestByClass.values()].sort((a, b) => b.entropyPoints - a.entropyPoints)
+}
+
+async function computeWinsForSplits(ignoreSplit: number) {
+    const wonRows = await db.selectDistinct({ split: scavdleWins.split }).from(scavdleWins)
+    const wonSplits = new Set(wonRows.map((r) => r.split))
+
+    const splitRows = await db.selectDistinct({ split: scavdle.split }).from(scavdle).where(ne(scavdle.split, ignoreSplit))
+    // find where splits don't have a win
+    const missing = splitRows.map((r) => r.split).filter((s) => !wonSplits.has(s))
+
+    // for each of the missing, compute the winner
+    for(const split of missing) {
+        const rolls = await db.select().from(scavdle).where(eq(scavdle.split, split)).orderBy(asc(scavdle.id))
+        const ranked = rankClasses(rolls)
+        if(ranked.length === 0) continue // none
+
+        await db.insert(scavdleWins).values(
+            ranked.map((roll, place) => ({
+                personRolled: roll.personRolled,
+                classOf: roll.classOf,
+                entropyPoints: roll.entropyPoints,
+                split,
+                pointsEarned: POINTS_BY_PLACE[place] ?? 0,
+            }))
+        )
+    }
+}
+
 export async function getScavdleRolls() {
     "use cache"
     cacheTag("scavdleRolls")
@@ -90,7 +131,26 @@ export async function getScavdleRolls() {
         classOf: scavdle.classOf,
         valueRolled: scavdle.valueRolled,
         entropyPoints: scavdle.entropyPoints,
-        timeRolled: scavdle.timeRolled
+        timeRolled: scavdle.timeRolled,
+        split: scavdle.split
     }).from(scavdle)
+    return rows
+}
+
+export async function getScavdleRollsFromSplit(split: number) {
+    "use cache"
+    cacheTag("scavdleRolls") // use the same cache tag so i think this will update at the same time
+
+    computeWinsForSplits(split)
+
+    const rows = await db.select({
+        id: scavdle.id,
+        personRolled: scavdle.personRolled,
+        classOf: scavdle.classOf,
+        valueRolled: scavdle.valueRolled,
+        entropyPoints: scavdle.entropyPoints,
+        timeRolled: scavdle.timeRolled,
+        split: scavdle.split
+    }).from(scavdle).where(eq(scavdle.split, split))
     return rows
 }

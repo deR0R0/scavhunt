@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "./app/lib/auth";
-
+// TODO: remove redundant session checks in api routes and use proxy.ts to pass in (as a header) the user details.
 export async function proxy(request: NextRequest) {
     var result;
     try {

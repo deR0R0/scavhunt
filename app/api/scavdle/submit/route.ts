@@ -1,8 +1,10 @@
 import { db } from "@/app/db";
 import { scavdle } from "@/app/db/schema";
 import { auth } from "@/app/lib/auth";
+import { scavdleRollTimeSplits, startDate } from "@/app/lib/config";
 import { getEP } from "@/app/lib/ep";
-import { getIonUsernameFromSession } from "@/app/lib/queries";
+import { getIonUsernameFromSession, getScavdleRollsFromSplit } from "@/app/lib/queries";
+import { ScavdleRoll } from "@/app/scavdle/page";
 import { revalidateTag } from "next/cache";
 import { after, NextRequest, NextResponse } from "next/server";
 
@@ -53,15 +55,30 @@ export async function POST(request: NextRequest) {
     const number = Math.floor(Math.random() * 1_000_001)
     const ep = getEP(number)
 
-    // send to db!
+    // determine the current split
+    const startUnix = Math.floor(startDate.getTime() / 1000)
+    const diff = Math.floor(Date.now() / 1000) - startUnix
+    const split = Math.floor(diff / (scavdleRollTimeSplits * 60))
+
+    // check if they have already rolled in this split
+    const rollsWithinSplit: ScavdleRoll[] = await getScavdleRollsFromSplit(split);
     const personRolled = await getIonUsernameFromSession(session.user.id)
+    if(rollsWithinSplit.some((roll) => roll.personRolled === personRolled)) {
+        // note: this doesn't include "Retry-after: " header because the frontend
+        // SHOULD just prevent this in the first place.
+        // otherwise, this is just server-sided validation that the user can't roll
+        return NextResponse.json({ message: "User has already rolled in this split." }, { status: 429 })
+    }
+
+    // send to db!
     after(async () => {
         await db.insert(scavdle).values({
             personRolled: personRolled,
             classOf: String(session.user.gradYear),
             valueRolled: number,
             entropyPoints: ep,
-            timeRolled: String(Math.floor(Date.now() / 1000))
+            timeRolled: String(Math.floor(Date.now() / 1000)),
+            split: split,
         })
 
         // invalidate cache

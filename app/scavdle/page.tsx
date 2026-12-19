@@ -3,31 +3,10 @@ import { connection } from "next/server";
 import GradientWaves from "@/components/GradientWaves";
 import ScavdleRollingComponent from "../components/scavdle/rolling-component";
 import { getIonUsernameFromSession, getScavdleRolls } from "../lib/queries";
-import ScavdleSmallLeaderboard from "../components/scavdle/small-leaderboard";
 import { auth } from "../lib/auth";
-import { getHeaders } from "better-auth/react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-
-// config.. change it! MAKE SURE IT'S IN THE CORRECT FORMAT
-// format for date: MM-DD-YYYY - if it's single digit, add 0!
-const startConfigDate = "12-18-2026";
-// format for time, military time: HH-MM
-const startConfigTime = "20-00";
-
-const endConfigDate = "12-19-2026";
-const endConfigTime = "19-30";
-
-// do NOT chnage these values.
-const [sMonth, sDay, sYear] = startConfigDate.split("-").map(Number);
-const [sHour, sMin] = startConfigTime.split("-").map(Number);
-const startDate = new Date(sYear, sMonth - 1, sDay, sHour, sMin);
-
-const [eMonth, eDay, eYear] = endConfigDate.split("-").map(Number);
-const [eHour, eMin] = endConfigTime.split("-").map(Number);
-const endDate = new Date(eYear, eMonth - 1, eDay, eHour, eMin);
-
-const rollTimeSplits = 60 // in minutes
+import { startDate, endDate, scavdleRollTimeSplits } from "../lib/config";
 
 export type ScavdleRoll = {
     id: number;
@@ -100,43 +79,35 @@ async function ActiveScavdleContent() {
 
     // parse the scavdleRolls for only this "split"
     // we need to do this to determine which splits belong to what
-    // now that i think about it, i defo could've just stored it in the db
-    // its ok tho, i get to do this fancy math
 
     // get the difference between start and current.
     const startUnix = Math.floor(startDate.getTime() / 1000)
     const diff = Math.floor(curr.getTime() / 1000) - startUnix
     // then, we need to get the current "split"
-    const split = Math.floor(diff / (rollTimeSplits * 60))
-    const timeFromClosestSplit = rollTimeSplits - ((diff % (rollTimeSplits * 60)) / 60) // get in minutes
-    console.log(split)
-    console.log(timeFromClosestSplit)
+    const split = Math.floor(diff / (scavdleRollTimeSplits * 60))
 
     // now we can actually split the scavdle rolls by the current split
-    const rollsWithinLimit: ScavdleRoll[] = []
+    const rollsWithinLimit: ScavdleRoll[] = scavdleRolls.filter((roll) => roll.split === split)
     // then, we want to find the top "victors" of each classOf
     const classOfVictors: Map<string, ScavdleRoll> = new Map<string, ScavdleRoll>()
     // see if we have already solved the challenge
     let solved = false;
     let solvedRoll = null;
     
-    scavdleRolls.forEach((roll) => {
-        if(Number(roll.timeRolled) > (startUnix + (split*rollTimeSplits*60))) {
-            rollsWithinLimit.push(roll)
-            // if within time, find the victors. reduced additional computation
-            if(classOfVictors.has(roll.classOf)) {
-                // fucking typescript bullshit with the !. of course it's gonna have it. i literally checked.
-                if(classOfVictors.get(roll.classOf)!.entropyPoints < roll.entropyPoints) {
-                    classOfVictors.set(roll.classOf, roll)
-                }
-            } else {
+    rollsWithinLimit.forEach((roll) => {
+        // if within time, find the victors. reduced additional computation
+        if(classOfVictors.has(roll.classOf)) {
+            // fucking typescript bullshit with the !. of course it's gonna have it. i literally checked.
+            if(classOfVictors.get(roll.classOf)!.entropyPoints < roll.entropyPoints) {
                 classOfVictors.set(roll.classOf, roll)
             }
-            // check us
-            if(roll.personRolled === currUserIon) {
-                solved = true;
-                solvedRoll = roll
-            }
+        } else {
+            classOfVictors.set(roll.classOf, roll)
+        }
+        // check us
+        if(roll.personRolled === currUserIon) {
+            solved = true;
+            solvedRoll = roll
         }
     })
 

@@ -5,6 +5,7 @@ import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import { createTimeline, easings, stagger } from "animejs";
 import React, { Ref, RefObject, useEffect, useRef, useState } from "react";
 import { ScavdleRoll } from "@/app/scavdle/page";
+import { useRouter } from "next/navigation";
 
 // u can change these values to fine tune the animation stuff
 // just wanted to make it easier. (whoever the webmaster is)
@@ -25,6 +26,8 @@ type RollingComponentProps = {
 }
 
 export default function ScavdleRollingComponent({ scavdleRolls, hasDoneRoll, prevRoll }: RollingComponentProps) {
+    const router = useRouter();
+
     const preContainerRef = useRef<HTMLDivElement>(null);
     const afterContainerRef = useRef<HTMLDivElement>(null);
     const leaderboardRef = useRef<HTMLDivElement>(null);
@@ -100,6 +103,12 @@ export default function ScavdleRollingComponent({ scavdleRolls, hasDoneRoll, pre
             duration: 500,
             ease: easings.spring({ bounce: .35 })
         }, stagger(500))
+
+        // after doing all these animations, force the browser
+        // to rerender/fetch updated leaderboards
+        tl.call(() => {
+            router.refresh()
+        })
 
         return () => { tl.revert(); };
     }, [roll, startedWithRoll]);

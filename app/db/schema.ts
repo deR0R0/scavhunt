@@ -29,14 +29,23 @@ export const solves = pgTable("solves", {
     timeSolved: text().notNull(), // unix time
 })
 
-// TODO: add "split" column and "win" column
 export const scavdle = pgTable("scavdle", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     personRolled: text().notNull(),
     classOf: text().notNull(),
     valueRolled: integer().notNull(),
     entropyPoints: integer().notNull(),
-    timeRolled: text().notNull()
+    timeRolled: text().notNull(),
+    split: integer().notNull(),
+})
+
+export const scavdleWins = pgTable("scavdleWins", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    personRolled: text().notNull(),
+    classOf: text().notNull(),
+    entropyPoints: integer().notNull(),
+    split: integer().notNull(),
+    pointsEarned: integer().notNull(), // this is diff from entropypoints; this is the amoutn of points the classOf wins
 })
 
 export const permissions = pgTable("permissions", {
