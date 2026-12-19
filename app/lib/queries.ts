@@ -5,6 +5,7 @@ import { cacheTag } from "next/cache";
 import { account, user } from "../db/auth-schema";
 import { SolveEntry } from "../components/challenge-card";
 import { ScavdleRoll } from "../scavdle/page";
+import { pointsByPlace } from "./config";
 
 // note: this file is mostly for db queries or db-related stuff. not other stuff!
 
@@ -82,7 +83,6 @@ export async function getCategoryDescriptions() {
 }
 
 // scavdle
-const POINTS_BY_PLACE = [5, 3, 2, 1, 1, 1, 1]
 
 function rankClasses(rolls: ScavdleRoll[]) {
     const bestByClass = new Map<string, ScavdleRoll>()
@@ -115,7 +115,7 @@ async function computeWinsForSplits(ignoreSplit: number) {
                 classOf: roll.classOf,
                 entropyPoints: roll.entropyPoints,
                 split,
-                pointsEarned: POINTS_BY_PLACE[place] ?? 0,
+                pointsEarned: pointsByPlace[place] ?? 0,
             }))
         )
     }
@@ -153,4 +153,22 @@ export async function getScavdleRollsFromSplit(split: number) {
         split: scavdle.split
     }).from(scavdle).where(eq(scavdle.split, split))
     return rows
+}
+
+type ScavdleWin = typeof scavdleWins.$inferSelect
+
+export async function getScavdleWinPoints() {
+    "use cache"
+    cacheTag("scavdleRolls")
+
+    const allWins: ScavdleWin[] = await db.select().from(scavdleWins)
+    const sortedWins: Map<string, ScavdleWin[]> = new Map<string, ScavdleWin[]>();
+    for(const win of allWins) {
+        if(sortedWins.has(win.classOf)) {
+            sortedWins.get(win.classOf)!.push(win)
+        } else {
+            sortedWins.set(win.classOf, [win])
+        }
+    }
+    return sortedWins
 }

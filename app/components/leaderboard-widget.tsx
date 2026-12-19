@@ -1,8 +1,9 @@
-import { getChallengeSolves } from "../lib/queries"
+import { getChallengeSolves, getScavdleWinPoints } from "../lib/queries"
 
 export default async function LeaderboardWidget() {
-    // get solves and sum up how much
+    // get solves AND scavdlestuff
     const solves = await getChallengeSolves()
+    const scavdleRolls = await getScavdleWinPoints()
     
     // cauulcualte based on classOfs
     const points: Record<string, number> = {}
@@ -15,6 +16,19 @@ export default async function LeaderboardWidget() {
                 points[solve.classOf] = solve.pointsEarned
             }
         })
+    })
+
+    Array.from(scavdleRolls.entries()).map(([classOf, rolls]) => {
+        if(Object.keys(points).includes(classOf)) {
+            for(const roll of rolls) {
+                points[classOf] += roll.pointsEarned
+            }
+        } else {
+            points[classOf] = 0
+            for(const roll of rolls) {
+                points[classOf] += roll.pointsEarned
+            }
+        }
     })
 
     const ranked = Object.entries(points).sort(([, a], [, b]) => b - a)
