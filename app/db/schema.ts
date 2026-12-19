@@ -29,6 +29,7 @@ export const solves = pgTable("solves", {
     timeSolved: text().notNull(), // unix time
 })
 
+// TODO: add "split" column and "win" column
 export const scavdle = pgTable("scavdle", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     personRolled: text().notNull(),

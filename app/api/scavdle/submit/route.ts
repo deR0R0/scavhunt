@@ -3,6 +3,7 @@ import { scavdle } from "@/app/db/schema";
 import { auth } from "@/app/lib/auth";
 import { getEP } from "@/app/lib/ep";
 import { getIonUsernameFromSession } from "@/app/lib/queries";
+import { revalidateTag } from "next/cache";
 import { after, NextRequest, NextResponse } from "next/server";
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY
@@ -62,6 +63,9 @@ export async function POST(request: NextRequest) {
             entropyPoints: ep,
             timeRolled: String(Math.floor(Date.now() / 1000))
         })
+
+        // invalidate cache
+        revalidateTag("scavdleRolls", { expire: 0 })
     });
 
     console.log(`Student ${personRolled} rolled a ${number} and got entropy points ${ep} at ${Math.floor(Date.now() / 1000)}`)
