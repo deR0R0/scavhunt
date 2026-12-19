@@ -6,6 +6,12 @@
     --lighter-foreground-color: #3C096C;
     --highlight-color: #7B2CBF;
     --highlight-color-lighter: #9757cf;
+    --text-primary:#DDD6FE;
+    /* graph colors */
+    --graph-color-1: #C77DFF;
+    --graph-color-2: #4CC9F0;
+    --graph-color-3: #FF6FB5;
+    --graph-color-4: #F9C74F;
 }
 
 @theme {
@@ -13,7 +19,7 @@
     --color-bg: var(--bg-color);
     --color-foreground: var(--foreground-color);
     --color-text-light: #D7D0D7;
-    --color-text-primary: #DDD6FE;
+    --color-text-primary: var(--text-primary);
     --color-lighter-foreground: var(--lighter-foreground-color);
     --color-highlight: var(--highlight-color);
     --color-highlight-light: var(--highlight-color-lighter);

@@ -4,7 +4,7 @@
 // format for time, military time: HH-MM
 
 // general scav-stuff. when it starts and end
-const startConfigDate = "12-18-2026";
+const startConfigDate = "12-03-2026";
 const startConfigTime = "20-00";
 
 const endConfigDate = "12-19-2026";

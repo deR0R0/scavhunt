@@ -155,7 +155,7 @@ export async function getScavdleRollsFromSplit(split: number) {
     return rows
 }
 
-type ScavdleWin = typeof scavdleWins.$inferSelect
+export type ScavdleWin = typeof scavdleWins.$inferSelect
 
 export async function getScavdleWinPoints() {
     "use cache"
