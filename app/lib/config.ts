@@ -6,9 +6,10 @@
 // general scav-stuff. when it starts and end
 const startConfigDate = "12-03-2026";
 const startConfigTime = "20-00";
-
-const endConfigDate = "12-19-2026";
+const endConfigDate = "12-21-2026";
 const endConfigTime = "19-30";
+
+const archiveMode = false
 
 // scavdle stuff
 /*
@@ -16,7 +17,7 @@ scavdleRollTimeSplits is how often each "split" of scavdle is.
 pointsByPlace how many points should be given to the winner
 */
 const scavdleRollTimeSplits = 60; // in minutes
-const pointsByPlace = [5, 3, 2, 1, 1, 1, 1]
+const pointsByPlace = [5, 3, 2, 1]
 
 
 
@@ -35,4 +36,4 @@ const [eMonth, eDay, eYear] = endConfigDate.split("-").map(Number);
 const [eHour, eMin] = endConfigTime.split("-").map(Number);
 const endDate = new Date(eYear, eMonth - 1, eDay, eHour, eMin);
 
-export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace }
+export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode }

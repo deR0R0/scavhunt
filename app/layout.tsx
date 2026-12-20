@@ -3,6 +3,7 @@ import "./globals.css";
 import { primaryFont } from "./fonts";
 import NavBar from "./components/navbar";
 import { Toaster } from "sonner";
+import ScavoverOverlay from "./components/scav-over-overlay";
 
 export const metadata: Metadata = {
   title: "Scav Hunt",
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${primaryFont.className} font-semibold tracking-snug text-text-primary h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <ScavoverOverlay/>
         <NavBar/> 
         {children}
         <Toaster richColors toastOptions={{
