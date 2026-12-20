@@ -5,6 +5,7 @@ import { Check, Send, TrendingDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { endDate, startDate } from "../lib/config";
 
 /*
 notes:
@@ -36,6 +37,8 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
     // answer tracking
     const router = useRouter()
     const [isSolved, setIsSolved] = useState(initialIsSolved);
+
+    const now = Date.now()
 
     const submitSolution = async () => {
         let userAnswer = inputRef.current?.value
@@ -104,18 +107,20 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
             </div>
             <div className="mt-auto mb-2 flex flex-row items-center gap-2 h-8">
                 {
-                    !isSolved ? (
-                        <>
-                            <input ref={inputRef} onKeyDown={(e) => { if(e.key === "Enter" && !e.repeat) submitSolution()}} className="w-full bg-lighter-foreground rounded-md h-8 outline-0 pl-2 placeholder-text-primary/20" placeholder="type ur answer here" type="text"/>
-                            <button onClick={submitSolution} className="hover:shadow-[inset_0px_0px_10px_var(--color-highlight)] w-10 h-10 p-2 transition-shadow rounded-xl duration-300">
-                                <Send className="w-6 h-6"/>
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <Check/>
-                            <span>Solved. Good work!</span>
-                        </>
+                    (now > startDate.getTime() && now < endDate.getTime()) && (
+                        (!isSolved) ? (
+                            <>
+                                <input ref={inputRef} onKeyDown={(e) => { if(e.key === "Enter" && !e.repeat) submitSolution()}} className="w-full bg-lighter-foreground rounded-md h-8 outline-0 pl-2 placeholder-text-primary/20" placeholder="type ur answer here" type="text"/>
+                                <button onClick={submitSolution} className="hover:shadow-[inset_0px_0px_10px_var(--color-highlight)] w-10 h-10 p-2 transition-shadow rounded-xl duration-300">
+                                    <Send className="w-6 h-6"/>
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <Check/>
+                                <span>Solved. Good work!</span>
+                            </>
+                        )
                     )
                 } 
             </div>

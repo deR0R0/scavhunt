@@ -1,6 +1,7 @@
 import { db } from "@/app/db"
 import { challenges, permissions, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
+import { endDate, startDate } from "@/app/lib/config"
 import { getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
 import { revalidateTag } from "next/cache"
@@ -23,6 +24,12 @@ export async function POST(request: Request) {
     const body = await request.json()
     if(!body.challengeID || !body.answer) {
         return NextResponse.json({ message: "Malformed submission" }, { status: 400 })
+    }
+
+    // check if scav has ended
+    const now = Date.now()
+    if(now < startDate.getTime() || now > endDate.getTime()) {
+        return NextResponse.json({ message: "Scavhunt has ended." }, { status: 403 })
     }
 
     // get answer
