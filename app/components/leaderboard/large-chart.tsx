@@ -161,7 +161,7 @@ export default function LeaderboardLargeChart({ challengeSolves, scavdleWins }: 
                             <Area
                                 key={co}
                                 dataKey={co}
-                                type="linear"
+                                type="stepAfter"
                                 fill={`url(#fill-c${i})`}
                                 fillOpacity={0.4}
                                 stroke={graphColor(i)}

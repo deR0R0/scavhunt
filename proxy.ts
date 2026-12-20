@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "./app/lib/auth";
+import { endDate, startDate } from "./app/lib/config";
+import { getIonUsernameFromSession } from "./app/lib/queries";
+import { permissions } from "./app/db/schema";
+import { db } from "./app/db";
+import { eq } from "drizzle-orm";
 // TODO: remove redundant session checks in api routes and use proxy.ts to pass in (as a header) the user details.
 export async function proxy(request: NextRequest) {
     var result;
@@ -23,7 +28,18 @@ export async function proxy(request: NextRequest) {
         if(session) {
             console.log(`Recieved a request from ${session.user.name}`)
         }
-        res = NextResponse.next()
+        // check if after date, then check if they have perms
+        if((Date.now() < startDate.getTime() || Date.now() > endDate.getTime()) && pathname !== "/scavover" && session) {
+            const adderIonID = await getIonUsernameFromSession(session.user.id)
+            const [perms] = await db.select({ canManageChallenges: permissions.canManageChallenges }).from(permissions).where(eq(permissions.ionID, adderIonID)).limit(1)
+            if(!perms.canManageChallenges)  {
+                res = NextResponse.redirect(new URL("/scavover", request.url))
+            } else {
+                res = NextResponse.next()
+            }
+        } else {
+            res = NextResponse.next()
+        }
     }
 
     for(const cookie of authHeaders.getSetCookie()) {
