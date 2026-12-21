@@ -115,7 +115,7 @@ export default function LeaderboardLargeChart({ challengeSolves, scavdleWins }: 
 
     return (
         <Suspense fallback={<span>Loading...</span>}>
-            <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+            <ChartContainer config={chartConfig} className="min-h-50 w-full">
                 <AreaChart data={chartData}>
                     <defs>
                         {

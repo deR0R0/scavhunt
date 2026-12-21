@@ -37,7 +37,7 @@ export default function ChallengeAdd() {
         router.refresh()
     }
     return (
-        <div onClick={close} className="absolute top-0 left-0 flex flex-col w-screen h-screen backdrop-blur-sm bg-black/30">
+        <div onClick={close} className="fixed inset-0 flex flex-col w-screen h-screen backdrop-blur-sm bg-black/30">
             <div onClick={(e) => e.stopPropagation()} className="flex flex-col w-[80%] h-[80%] m-auto bg-foreground rounded-2xl drop-shadow-[0px_0px_15px_var(--foreground-color)] p-5">
                 <div className="flex flex-row w-full">
                     <h1 className="text-2xl">Add a Challenge</h1>

@@ -1,0 +1,106 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+type PermLayout = {
+    id: number;
+    ionID: string;
+    canManageOthers: boolean;
+    canManageChallenges: boolean;
+    canSolveChallenges: boolean;
+}
+
+type Props = {
+    allPerms: PermLayout[]
+}
+
+export default function AdminPeopleList({allPerms}: Props) {
+    const router = useRouter();
+
+    async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+        event.preventDefault()
+        const form = event.currentTarget
+        const formData = new FormData(form)
+
+        const response = await fetch("/api/perms/edit", {
+            method: "POST",
+            body: formData,
+        })
+
+        const data = await response.json()
+
+        if(!response.ok) {
+            if(response.status === 403 || response.status === 401) {
+                router.push("/challenges")
+                return;
+            }
+            toast.error("Error in response: ", data.error)
+            return;
+        }
+
+        toast.success("Successfully edited user perms")
+        form.reset()
+        close();
+        router.refresh() 
+    }
+    return (
+        <div className="w-full overflow-x-auto rounded-xl border-3 border-foreground">
+            <table className="w-full min-w-300 border-collapse text-left [&_:is(th,td)]:border-foreground [&_:is(th,td)]:border-3 [&_:is(th,td)]:p-2 [&_:is(th,td)]:align-top [&_th]:text-left [&_thead_tr:first-child_th]:border-t-0 [&_tbody_tr:last-child_td]:border-b-0 [&_:is(th,td):first-child]:border-l-0 [&_:is(th,td):last-child]:border-r-0">
+                <thead>
+                    <tr>
+                        <th>Ion ID</th>
+                        <th>Manage Others</th>
+                        <th>Manage Challenges</th>
+                        <th>Challenge Banned</th>
+                        <th>Edit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {
+                        allPerms.map((userPerms) => {
+                            const formId = `edit-challenge-${userPerms.id}`
+                            return (
+                                <tr key={userPerms.id}>
+                                    <td>
+                                        <input className="w-full bg-lighter-foreground px-2 py-1 rounded-lg outline-none" form={formId} name="ion" defaultValue={userPerms.ionID ?? ""}/>
+                                    </td>
+                                    <td>
+                                        <div className="flex flex-row gap-x-3">
+                                        <input form={formId} name="manageOthers" type="checkbox" defaultChecked={!!userPerms.canManageOthers} className="appearance-none size-6 bg-lighter-foreground rounded-lg outline-none cursor-pointer checked:bg-text-primary"/>
+                                        {
+                                            !!userPerms.canManageOthers ? "Yes" : "No"
+                                        }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className="flex flex-row gap-x-3">
+                                            <input form={formId} name="manageChallenges" type="checkbox" defaultChecked={!!userPerms.canManageChallenges} className="appearance-none size-6 bg-lighter-foreground rounded-lg outline-none cursor-pointer checked:bg-text-primary"/>
+                                            {
+                                                !!userPerms.canManageChallenges ? "Yes" : "No"
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className="flex flex-row gap-x-3">
+                                            <input form={formId} name="challengeBanned" type="checkbox" defaultChecked={!userPerms.canSolveChallenges} className="appearance-none size-6 bg-lighter-foreground rounded-lg outline-none cursor-pointer checked:bg-text-primary"/>
+                                            {
+                                                !userPerms.canSolveChallenges ? "Yes" : "No"
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <form id={formId} action="/api/challenge/edit" method="POST" onSubmit={handleSubmit}>
+                                            <input type="hidden" name="id" value={userPerms.id}/>
+                                            <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground">Save</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            )
+                        })
+                    }
+                </tbody>
+            </table>
+        </div>
+    )
+}

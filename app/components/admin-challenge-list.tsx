@@ -18,7 +18,6 @@ export async function AdminChallengeList() {
     var [userPermissions] = await db.select().from(permissions).where(eq(permissions.ionID, await getIonUsernameFromSession(session.user.id))).limit(1)
 
     if(!userPermissions) {
-        console.log("hello")
         redirect("/challenges")
     }
 
