@@ -88,7 +88,7 @@ export default function AdminPeopleList({allPerms}: Props) {
                 <tbody>
                     {
                         allPerms.map((userPerms) => {
-                            const formId = `edit-challenge-${userPerms.id}`
+                            const formId = `edit-perms-${userPerms.id}`
                             return (
                                 <tr key={userPerms.id}>
                                     <td>

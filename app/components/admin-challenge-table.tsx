@@ -15,7 +15,8 @@ export default function AdminChallengeTable({ allChallenges } : Props) {
         event.preventDefault()
         const form = event.currentTarget
         const formData = new FormData(form)
-
+console.log("elements:", [...form.elements])
+console.log("data:", [...formData])
         const response = await fetch("/api/challenge/edit", {
             method: "POST",
             body: formData,
@@ -59,7 +60,7 @@ export default function AdminChallengeTable({ allChallenges } : Props) {
             return;
         }
 
-        toast.success("Successfully edited challenge")
+        toast.success("Successfully deleted challenge")
         form.reset()
         close();
         router.refresh()
@@ -113,11 +114,11 @@ export default function AdminChallengeTable({ allChallenges } : Props) {
                                         <input form={formId} type="checkbox" name="isHidden" defaultChecked={!!c.isHidden} className={checkboxClass}/>
                                     </td>
                                     <td>
-                                        <form id={formId} action="/api/challenge/edit" method="POST" onSubmit={handleEdit}>
+                                        <form id={formId} onSubmit={handleEdit}>
                                             <input type="hidden" name="id" value={c.id}/>
                                             <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground mb-3">Save</button>
                                         </form>
-                                        <form id={formId} action="/api/challenge/edit" method="POST" onSubmit={handleDelete}>
+                                        <form onSubmit={handleDelete}>
                                             <input type="hidden" name="id" value={c.id}/>
                                             <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground"><Trash/></button>
                                         </form>
