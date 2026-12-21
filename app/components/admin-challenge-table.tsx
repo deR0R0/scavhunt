@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { getChallenges } from "../lib/queries";
 import { toast } from "sonner";
+import { Trash } from "lucide-react";
 
 type Props = {
     allChallenges: Awaited<ReturnType<typeof getChallenges>>
@@ -10,12 +11,39 @@ type Props = {
 
 export default function AdminChallengeTable({ allChallenges } : Props) {
     const router = useRouter();
-    async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    async function handleEdit(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
         const form = event.currentTarget
         const formData = new FormData(form)
 
         const response = await fetch("/api/challenge/edit", {
+            method: "POST",
+            body: formData,
+        })
+
+        const data = await response.json()
+
+        if(!response.ok) {
+            if(response.status === 403 || response.status === 401) {
+                router.push("/challenges")
+                return;
+            }
+            toast.error("Error in response: ", data.error)
+            return;
+        }
+
+        toast.success("Successfully edited challenge")
+        form.reset()
+        close();
+        router.refresh()
+    }
+
+    async function handleDelete(event: React.SubmitEvent<HTMLFormElement>) {
+        event.preventDefault()
+        const form = event.currentTarget
+        const formData = new FormData(form)
+
+        const response = await fetch("/api/challenge/delete", {
             method: "POST",
             body: formData,
         })
@@ -85,9 +113,13 @@ export default function AdminChallengeTable({ allChallenges } : Props) {
                                         <input form={formId} type="checkbox" name="isHidden" defaultChecked={!!c.isHidden} className={checkboxClass}/>
                                     </td>
                                     <td>
-                                        <form id={formId} action="/api/challenge/edit" method="POST" onSubmit={handleSubmit}>
+                                        <form id={formId} action="/api/challenge/edit" method="POST" onSubmit={handleEdit}>
                                             <input type="hidden" name="id" value={c.id}/>
-                                            <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground">Save</button>
+                                            <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground mb-3">Save</button>
+                                        </form>
+                                        <form id={formId} action="/api/challenge/edit" method="POST" onSubmit={handleDelete}>
+                                            <input type="hidden" name="id" value={c.id}/>
+                                            <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground"><Trash/></button>
                                         </form>
                                     </td>
                                 </tr>
