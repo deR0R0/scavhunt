@@ -68,11 +68,11 @@ export async function POST(request: Request) {
 
     // send to db
     await db.insert(challenges).values({
-        title: rawTitle,
-        description: rawDescription,
-        category: rawCategory,
+        title: rawTitle.trim(),
+        description: rawDescription.trim(),
+        category: rawCategory.trim(),
         inputType: rawInputType,
-        answer: rawAnswer,
+        answer: rawAnswer.trim(),
         points: points,
         isDecreasing: isDecreasing,
         isHidden: isHidden,
