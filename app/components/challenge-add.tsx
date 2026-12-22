@@ -43,7 +43,7 @@ export default function ChallengeAdd() {
                     <h1 className="text-2xl">Add a Challenge</h1>
                 </div>
                 <div className="flex flex-row h-[95%]">
-                    <form className="w-full overflow-y-scroll overflow-x-hidden scrollbar-thin scrollbar-track-lighter-foreground scrollbar-thumb-highlight flex flex-row flex-wrap [&_input]:bg-lighter-foreground [&_input]:px-2 [&_input]:py-1 [&_input]:rounded-lg [&_input]:outline-none [&_input]:placeholder:text-text-primary/20 gap-20 mt-10 [&>div]:flex [&>div]:flex-col [&_input]:mt-auto" action="/api/challenge/add" method="POST" onSubmit={handleSubmit}>
+                    <form className="w-full overflow-y-scroll overflow-x-hidden scrollbar-thin scrollbar-track-lighter-foreground scrollbar-thumb-highlight flex flex-row flex-wrap [&_input]:bg-lighter-foreground [&_input]:px-2 [&_input]:py-1 [&_input]:rounded-lg [&_input]:outline-none [&_input]:placeholder:text-text-primary/20 gap-20 mt-10 [&>div]:flex [&>div]:flex-col [&_input]:mt-auto [&_textarea]:bg-lighter-foreground [&_textarea]:px-2 [&_textarea]:py-1 [&_textarea]:rounded-lg [&_textarea]:outline-none [&_textarea]:placeholder:text-text-primary/20 [&_textarea]:mt-aut" action="/api/challenge/add" method="POST" onSubmit={handleSubmit}>
                         <div className="w-50">
                             <h3 className="text-xl">Challenge Title</h3>
                             <p className="text-sm text-text-primary/50 mb-3">This will be displayed at the top of your challenge</p>
@@ -57,7 +57,7 @@ export default function ChallengeAdd() {
                         <div className="w-50">
                             <h3 className="text-xl">Description</h3>
                             <p className="text-sm text-text-primary/50 mb-3">Displayed underneath of the challenge title</p>
-                            <input id="description" type="text" name="description" placeholder="challenge description/flavortext" required/>
+                            <textarea id="description" name="description" placeholder="challenge description/flavortext" required/>
                         </div>
                         <div className="w-50">
                             <h3 className="text-xl">Input Type</h3>
