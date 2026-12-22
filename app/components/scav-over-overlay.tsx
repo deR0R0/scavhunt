@@ -17,7 +17,7 @@ function ScavoverOverlayActive() {
     return (
         <>
         {
-            (curr < startDate.getTime() || curr > endDate.getTime()) && <div className="absolute top-[95%] left-1/2 -translate-x-1/2 bg-highlight px-5 py-2 rounded-full flex">
+            (curr < startDate.getTime() || curr > endDate.getTime()) && <div className="fixed top-[95%] left-1/2 -translate-x-1/2 bg-highlight px-5 py-2 rounded-full flex">
                 <ExclamationMark className="text-red-700" strokeWidth={3}/> 
                 Scavhunt is over! Currently viewing in Archive Mode.
                 <ExclamationMark className="text-red-700" strokeWidth={3}/>

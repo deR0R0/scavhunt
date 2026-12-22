@@ -1,13 +1,14 @@
 import { headers } from "next/headers";
 import { db } from "../db";
 import { auth } from "../lib/auth";
-import { getCategoryDescriptions, getChallenges, getIonUsernameFromSession } from "../lib/queries";
+import { getCategoryDescriptions, getChallenges, getChallengeSolves, getIonUsernameFromSession } from "../lib/queries";
 import { redirect } from "next/navigation";
 import { permissions } from "../db/schema";
 import { eq } from "drizzle-orm";
 import ChallengeAdd from "./challenge-add";
 import AddChallengeMenu from "./admin-add-challenge-menu";
 import AdminChallengeTable from "./admin-challenge-table";
+import AdminSolvesList from "./admin-solves-list";
 
 export async function AdminChallengeList() {
     // load all the current challenges
@@ -28,6 +29,8 @@ export async function AdminChallengeList() {
     const categoryDescriptions = await getCategoryDescriptions()
     const allCategories = [...new Set(allChallenges.map((c) => c.category))]
 
+    const challengeSolves = await getChallengeSolves()
+
     return (
         <div className="w-full flex flex-col mt-5">
             <AdminChallengeTable allChallenges={allChallenges}/>
@@ -47,6 +50,9 @@ export async function AdminChallengeList() {
                         <button type="submit" className="bg-foreground px-3 py-1 rounded-xl hover:bg-lighter-foreground">Save</button>
                     </form>
                 ))}
+            </div>
+            <div className="flex flex-col mt-10">
+                <AdminSolvesList challSolves={challengeSolves}/>
             </div>
         </div>
     )

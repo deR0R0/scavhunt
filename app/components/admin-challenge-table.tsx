@@ -15,8 +15,7 @@ export default function AdminChallengeTable({ allChallenges } : Props) {
         event.preventDefault()
         const form = event.currentTarget
         const formData = new FormData(form)
-console.log("elements:", [...form.elements])
-console.log("data:", [...formData])
+
         const response = await fetch("/api/challenge/edit", {
             method: "POST",
             body: formData,
