@@ -1,1 +1,0 @@
-ALTER TABLE "challenges" ADD COLUMN "points" integer DEFAULT 500 NOT NULL;

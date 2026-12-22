@@ -1,8 +1,10 @@
-import { boolean, integer, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, pgSchema, pgTable, text } from "drizzle-orm/pg-core";
 
-export const inputTypeEnum = pgEnum("input_type", ["text"]) // more to come later :)
+export const scavhunt = pgSchema("scavhunt");
 
-export const challenges = pgTable("challenges", {
+export const inputTypeEnum = scavhunt.enum("input_type", ["text"]) // more to come later :)
+
+export const challenges = scavhunt.table("challenges", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     category: text().notNull(),
     isHidden: boolean().notNull(),
@@ -14,13 +16,13 @@ export const challenges = pgTable("challenges", {
     answer: text().notNull(),
 })
 
-export const categories = pgTable("categories", {
+export const categories = scavhunt.table("categories", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     name: text().notNull().unique(), // matches challenges.category
     description: text().notNull().default(""),
 })
 
-export const solves = pgTable("solves", {
+export const solves = scavhunt.table("solves", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     challID: integer().notNull(),
     personSolved: text().notNull(), // ion id: 2028rzhao1
@@ -29,7 +31,7 @@ export const solves = pgTable("solves", {
     timeSolved: text().notNull(), // unix time
 })
 
-export const scavdle = pgTable("scavdle", {
+export const scavdle = scavhunt.table("scavdle", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     personRolled: text().notNull(),
     classOf: text().notNull(),
@@ -39,7 +41,7 @@ export const scavdle = pgTable("scavdle", {
     split: integer().notNull(),
 })
 
-export const scavdleWins = pgTable("scavdleWins", {
+export const scavdleWins = scavhunt.table("scavdleWins", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     personRolled: text().notNull(),
     classOf: text().notNull(),
@@ -48,7 +50,7 @@ export const scavdleWins = pgTable("scavdleWins", {
     pointsEarned: integer().notNull(), // this is diff from entropypoints; this is the amoutn of points the classOf wins
 })
 
-export const permissions = pgTable("permissions", {
+export const permissions = scavhunt.table("permissions", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     ionID: text().notNull(), // no, this should not be a primary key.
     canManageOthers: boolean().notNull().default(false),

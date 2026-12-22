@@ -18,7 +18,7 @@ if(ION_CLIENT_SECRET === undefined) {
 }
 
 export const auth = betterAuth({
-    database: drizzleAdapter(db, { provider: "pg", schema }),
+    database: drizzleAdapter(db, { provider: "pg", schema, schemaName: "scavhunt" }),
     emailAndPassword: {
         enabled: DEMO_ENABLED, // only used by the demo account
         disableSignUp: true,

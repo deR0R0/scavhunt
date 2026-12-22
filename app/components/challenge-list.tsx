@@ -28,7 +28,7 @@ export default async function ChallengeList() {
     return (
         <>
             {
-                perms.canManageChallenges && <Link href={"/admin"} className="flex flex-row p-3 w-fit bg-foreground mb-5 rounded-xl hover:bg-lighter-foreground gap-2 text-xl"><ShieldUserIcon size={30}/>Admin Page</Link>
+                perms && perms.canManageChallenges && <Link href={"/admin"} className="flex flex-row p-3 w-fit bg-foreground mb-5 rounded-xl hover:bg-lighter-foreground gap-2 text-xl"><ShieldUserIcon size={30}/>Admin Page</Link>
             }
             <div className="flex flex-col gap-y-10">
             {
@@ -50,6 +50,14 @@ export default async function ChallengeList() {
                             ))}
                     </ChallengeSection>
                 ))
+            }
+            {
+                sortedChallenges.length === 0 && (
+                    <>
+                        <h1 className="text-2xl">Nothing is Here...</h1>
+                        <p className="text-text-primary/30">It's quiet... too quiet.</p>
+                    </>
+                )
             }
             </div>
         </>

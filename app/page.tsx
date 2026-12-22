@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import HomeClient from "./components/home-client";
 
-// Accepts Next.js searchParams on the server
 export default function Page({
   searchParams,
 }: {

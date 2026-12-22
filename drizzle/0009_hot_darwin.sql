@@ -1,1 +1,0 @@
-ALTER TABLE "user" ALTER COLUMN "grad_year" DROP NOT NULL;

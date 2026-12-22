@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
+import { scavhunt } from "./schema";
 import {
-  pgTable,
+  pgSchema,
   text,
   timestamp,
   boolean,
@@ -8,7 +9,7 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
-export const user = pgTable("user", {
+export const user = scavhunt.table("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
@@ -22,7 +23,7 @@ export const user = pgTable("user", {
   gradYear: integer("grad_year"),
 });
 
-export const session = pgTable(
+export const session = scavhunt.table(
   "session",
   {
     id: text("id").primaryKey(),
@@ -41,7 +42,7 @@ export const session = pgTable(
   (table) => [index("session_userId_idx").on(table.userId)],
 );
 
-export const account = pgTable(
+export const account = scavhunt.table(
   "account",
   {
     id: text("id").primaryKey(),
@@ -65,7 +66,7 @@ export const account = pgTable(
   (table) => [index("account_userId_idx").on(table.userId)],
 );
 
-export const verification = pgTable(
+export const verification = scavhunt.table(
   "verification",
   {
     id: text("id").primaryKey(),
