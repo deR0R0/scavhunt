@@ -1,19 +1,28 @@
-'use client';
+import { Suspense } from "react";
+import HomeClient from "./components/home-client";
 
-import SigninButton from "./components/auth/signin-button";
-import { authClient } from "./lib/auth-client";
-import { signInAsDemo } from "./lib/demo";
-import { DEMO_ENABLED } from "./lib/demo-config";
-
-export default function Home() {
+// Accepts Next.js searchParams on the server
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ pass?: string }>;
+}) {
   return (
-    <div className="flex flex-col w-fit m-auto">
-      <SigninButton/>
-      {DEMO_ENABLED && (
-        <button onClick={() => signInAsDemo()}>
-          Enter as demo
-        </button>
-      )}
-    </div>
+    <Suspense fallback={null}>
+      <HomeServerWrapper searchParams={searchParams} />
+    </Suspense>
   );
+}
+
+async function HomeServerWrapper({
+  searchParams,
+}: {
+  searchParams: Promise<{ pass?: string }>;
+}) {
+  const { pass } = await searchParams;
+  const isAdmin =
+    Boolean(process.env.ADMIN_LOGIN_PASS) &&
+    pass === process.env.ADMIN_LOGIN_PASS;
+
+  return <HomeClient isAdmin={isAdmin} />;
 }
