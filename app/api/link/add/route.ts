@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
     // send to db
     await db.insert(shortLinks).values({
-        from: from,
+        from: from.toLowerCase(),
         to: to.href,
     })
 

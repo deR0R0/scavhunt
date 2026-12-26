@@ -65,7 +65,7 @@ export async function POST(request: Request) {
 
     // send to db
     await db.update(shortLinks).set({
-        from: from,
+        from: from.toLowerCase(),
         to: to.href,
     }).where(eq(shortLinks.id, ID))
 

@@ -8,7 +8,7 @@ export const instant = false;
 export default async function ShortLinkPage({ params, }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const lookup = await getAllShortLinksKeyValue();
-  const to = lookup[slug];
+  const to = lookup[slug.toLowerCase()];
 
   if (!to) {
     notFound();
@@ -22,6 +22,6 @@ export default async function ShortLinkPage({ params, }: { params: Promise<{ slu
     notFound();
   }
 
-  console.log(`${session.user.name} accessed a short link (${slug} -> ${to})!`);
+  console.log(`${session.user.name} accessed a short link (${slug.toLowerCase()} -> ${to})!`);
   redirect(to);
 }
