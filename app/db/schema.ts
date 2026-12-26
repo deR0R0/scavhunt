@@ -58,6 +58,12 @@ export const permissions = scavhunt.table("permissions", {
     canSolveChallenges: boolean().notNull().default(true),
 })
 
+export const shortLinks = scavhunt.table("shortLinks", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    from: text().notNull(), // something like "hello" which goes to site/s/hello
+    to: text().notNull(), // goes to https://whatever.com
+})
+
 
 // add later? - could also source from other tables
 //export const individual_statistics = pgTable("individual_statistics", {

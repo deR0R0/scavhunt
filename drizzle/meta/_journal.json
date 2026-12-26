@@ -8,6 +8,13 @@
       "when": 1797963743684,
       "tag": "0000_mixed_black_panther",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797967737608,
+      "tag": "0001_jittery_tinkerer",
+      "breakpoints": true
     }
   ]
 }

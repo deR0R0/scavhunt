@@ -1,5 +1,5 @@
 import { db } from "@/app/db";
-import { categories, challenges, scavdle, scavdleWins, solves } from "@/app/db/schema";
+import { categories, challenges, scavdle, scavdleWins, shortLinks, solves } from "@/app/db/schema";
 import { and, asc, eq, ne } from "drizzle-orm";
 import { cacheTag } from "next/cache";
 import { account, user } from "../db/auth-schema";
@@ -171,4 +171,36 @@ export async function getScavdleWinPoints() {
         }
     }
     return sortedWins
+}
+
+export type ShortLink = {
+    id: number,
+    from: string,
+    to: string,
+}
+
+export async function getAllShortLinks() {
+    "use cache"
+    cacheTag("shortLinks")
+
+    const allLinks: ShortLink[] = await db.select().from(shortLinks)
+    return allLinks
+}
+
+export async function getAllShortLinksKeyValue() {
+    "use cache"
+    cacheTag("shortLinks")
+
+    const allLinks: ShortLink[] = await db.select().from(shortLinks)
+
+    // parse so it's key:value for O(1) retrival for
+    // the proxy
+    const betterAllLinks: Record<string, string> = {}
+    for(const link of allLinks) {
+        if(!Object.hasOwn(betterAllLinks, link.from)) {
+            betterAllLinks[link.from] = link.to
+        }
+    }
+
+    return betterAllLinks
 }

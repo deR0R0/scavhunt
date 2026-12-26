@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { AdminChallengeList } from "../components/admin-challenge-list";
 import AdminPeopleManagement from "../components/admin-people-management";
+import AdminShortLinkList from "../components/admin-short/short-link-list";
+import ShortLinkManagement from "../components/admin-short/short-link-management";
 
 export default function Admin() {
     return (
@@ -17,6 +19,11 @@ export default function Admin() {
                 <p className="mb-2 text-text-primary/30">Manage challenges here. Add or remove. Requires the "Manage Challenges" permission.</p>
                 <Suspense fallback={"loading"}>
                     <AdminChallengeList/>
+                </Suspense>
+                <h1 className="text-2xl mt-5">Short Links</h1>
+                <p className="mb-2 text-text-primary/30">Manage links here. Add or remove. Requires the "Manage Challenges" permission.</p>
+                <Suspense fallback={"loading"}>
+                    <ShortLinkManagement/>
                 </Suspense>
             </div>
         </div>
