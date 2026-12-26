@@ -1,7 +1,7 @@
 import { db } from "@/app/db";
 import { scavdle } from "@/app/db/schema";
 import { auth } from "@/app/lib/auth";
-import { scavdleRollTimeSplits, startDate } from "@/app/lib/config";
+import { scavdleEnabled, scavdleRollTimeSplits, startDate } from "@/app/lib/config";
 import { getEP } from "@/app/lib/ep";
 import { getIonUsernameFromSession, getScavdleRollsFromSplit } from "@/app/lib/queries";
 import { ScavdleRoll } from "@/app/scavdle/page";
@@ -49,6 +49,11 @@ export async function POST(request: NextRequest) {
     if(!verdict.success) {
         console.log("Detected bot.")
         return NextResponse.json({ message: "Bot verification failed" }, { status: 403 })
+    }
+
+    // check disabled
+    if(!scavdleEnabled) {
+        return NextResponse.json({ message: "Scavdle is disabled. "}, { status: 403 })
     }
 
     // generate their random number

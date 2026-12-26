@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { scavdleEnabled } from "../lib/config";
 
 const pages = {
     "Challenges": "/challenges",
@@ -18,6 +19,10 @@ export default function NavBar() {
             {
                 Object.entries(pages).map(([name, path]) => {
                     const currPage = pathname === path
+                    
+                    if(!scavdleEnabled && name === "Scavdle") {
+                        return null
+                    }
 
                     return (
                         <Link href={path} key={path} className={

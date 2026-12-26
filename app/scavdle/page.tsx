@@ -6,7 +6,8 @@ import { getIonUsernameFromSession, getScavdleRolls } from "../lib/queries";
 import { auth } from "../lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { startDate, endDate, scavdleRollTimeSplits } from "../lib/config";
+import { startDate, endDate, scavdleRollTimeSplits, scavdleEnabled } from "../lib/config";
+import { toast } from "sonner";
 
 export type ScavdleRoll = {
     id: number;
@@ -18,6 +19,9 @@ export type ScavdleRoll = {
 }
 
 export default function Scavdle() {
+    if(!scavdleEnabled) {
+        redirect("/challenges")
+    }
     return (
         <div className="flex flex-col w-screen h-[90vh]">
             <div className="flex flex-col m-5 flex-1 bg-foreground rounded-xl relative">
