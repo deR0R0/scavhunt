@@ -78,7 +78,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                     {
                         isDecreasing && <TrendingDown/>
                     }
-                    <span>{points}</span>
+                    <span>{isDecreasing ? points*(1-(0.1 * solveHistory.length)) : points}</span>
                 </div>
             </div>
             <span className="text-sm text-text-primary/50 mt-2 wrap-anywhere">{description}</span>
@@ -99,7 +99,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                                 </span>
                             </div>
                             <span className="ml-5 text-lg">Class Of {classOf}</span>
-                            <span className={`ml-auto ${!isSolved ? "bg-lighter-foreground" : "bg-foreground"} px-2 py-1 rounded-lg`}>{points}</span>
+                            <span className={`ml-auto ${!isSolved ? "bg-lighter-foreground" : "bg-foreground"} px-2 py-1 rounded-lg`}>{pointsEarned}</span>
                         </div>
                     ))
                 }

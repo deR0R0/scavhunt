@@ -2,7 +2,7 @@ import { db } from "@/app/db"
 import { challenges, permissions, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
 import { endDate, startDate } from "@/app/lib/config"
-import { getIonUsernameFromSession } from "@/app/lib/queries"
+import { getChallengeSolves, getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
 import { revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
@@ -41,12 +41,25 @@ export async function POST(request: Request) {
     if(chall.answer == body.answer) {
         // get the person details
         const solverGrad = solverSession.user.gradYear
+
+        // calculate decreasing!!!
+        let pointsEarned = chall.points
+        if(chall.isDecreasing) {
+            console.log("challenge is decreasing!")
+            const allSolves = await getChallengeSolves();
+            const solvesOnChallenge = allSolves.get(chall.id)
+            if(solvesOnChallenge) {
+                console.log("new points eanred")
+                pointsEarned = pointsEarned * (1 - (0.1 * solvesOnChallenge.length))
+            }
+        }
+
         // send to db!
         await db.insert(solves).values({ 
             challID: chall.id,
             personSolved: solverIonID,
             classOf: String(solverGrad),
-            pointsEarned: chall.points,
+            pointsEarned: pointsEarned,
             timeSolved: String(Math.floor(Date.now() / 1000))
         })
         // invalidate cache
