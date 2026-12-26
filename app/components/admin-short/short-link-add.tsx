@@ -53,7 +53,7 @@ export default function AdminShortLinkAdd() {
                             <p className="text-sm text-text-primary/50 mb-3">To link. Example: https://github.com</p>
                             <input id="to" type="text" name="to" placeholder="to" required/>
                         </div>
-                        <button className="bg-lighter-foreground px-3 py-2 h-fit rounded-xl hover:bg-highlight" type="submit">Add User</button>
+                        <button className="bg-lighter-foreground px-3 py-2 h-fit rounded-xl hover:bg-highlight" type="submit">Add Link</button>
                     </form>
                 </div>
             </div>
