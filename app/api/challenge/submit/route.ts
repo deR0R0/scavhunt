@@ -38,6 +38,9 @@ export async function POST(request: Request) {
     if(!chall) {
         return NextResponse.json({ message: "Couldn't find specified challenge" }, { status: 500 })
     }
+    
+    // log their attempt
+    console.log(`${solverIonID} attempted challenge ${chall.title} (ID: ${chall.id}) with answer: ${body.answer}`)
 
     if(chall.answer == body.answer) {
         // get the person details
