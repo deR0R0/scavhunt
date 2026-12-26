@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
         res = NextResponse.redirect(new URL("/challenges", request.url))
     } else {
         if(session) {
-            console.log(`Recieved a request from ${session.user.name}`)
+            console.log(`Recieved a request from ${session.user.name} at ${new Date().toISOString()}`)
         }
         // check if after date, then check if they have perms
         if((Date.now() < startDate.getTime() || Date.now() > endDate.getTime()) && pathname !== "/scavover" && session) {
