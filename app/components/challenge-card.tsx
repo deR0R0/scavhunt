@@ -5,7 +5,7 @@ import { Check, Send, TrendingDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { endDate, startDate } from "../lib/config";
+import { endDate, linkProtection, startDate } from "../lib/config";
 
 /*
 notes:
@@ -29,6 +29,17 @@ interface ChallengeCardProps {
     description: string;
     solveHistory: SolveEntry[];
     isSolved: boolean;
+}
+
+// for description for links to become "links"
+const URL_REGEX = /(https?:\/\/[^\s<>"]*[^\s<>".,!?;:)\]'])/g;
+
+function linkWorks(url: string) {
+    if(URL.canParse(url)) {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 export default function ChallengeCard({ id, title, points, isDecreasing, description, solveHistory, isSolved: initialIsSolved }: ChallengeCardProps) {
@@ -69,6 +80,18 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
             console.error("oops, error from server ", err)
         }
     }
+    
+    // split the description based on IF there is a link
+    const descParts = description.split(URL_REGEX)
+
+    function handleRedirectLink(event: React.MouseEvent<HTMLAnchorElement>) {
+        event.preventDefault()
+        const url = event.currentTarget.href
+
+        if(!linkProtection || window.confirm(`You're leaving the site to go to ${url}. Are you sure?`)) {
+            window.open(url, "_blank", "noopener,noreferrer")
+        }
+    }
 
     return (
         <div className={`@container w-full flex flex-col ${!isSolved ? "bg-foreground" : "bg-lighter-foreground"} max-w-90 md:min-h-90 min-h-20 md:mx-0 mx-auto rounded-lg p-3 drop-shadow-[0px_0px_15px_var(${!isSolved ? "--foreground-color" : "--lighter-foreground-color"})]`}>
@@ -81,7 +104,19 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                     <span>{isDecreasing ? points*(1-(0.1 * solveHistory.length)) : points}</span>
                 </div>
             </div>
-            <span className="text-sm text-text-primary/50 mt-2 wrap-anywhere">{description}</span>
+            <span className="text-sm text-text-primary/50 mt-2 wrap-anywhere">
+                {
+                    descParts.map((part, i) =>
+                        i % 2 === 1 && linkWorks(part) ? (
+                            <a key={i} onClick={handleRedirectLink} className="underline" href={part} target="_blank" rel="noopener noreferrer">
+                                {part}
+                            </a>
+                        ) : (
+                            part
+                        )
+                    )
+                }
+            </span>
             <div className="bg-lighter-foreground w-full h-px my-5"/>
             <div className="flex flex-col mb-8">
                 <span className="text-text-primary/50">

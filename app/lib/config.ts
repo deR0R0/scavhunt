@@ -11,6 +11,10 @@ const endConfigTime = "17-00";
 
 const archiveMode = false
 
+// in a challenge, makers can put a link, and this gives a
+// popup to WHERE it goes. (warning) false to disable
+const linkProtection = true
+
 // scavdle stuff
 /*
 scavdleRollTimeSplits is how often each "split" of scavdle is.
@@ -36,4 +40,4 @@ const [eMonth, eDay, eYear] = endConfigDate.split("-").map(Number);
 const [eHour, eMin] = endConfigTime.split("-").map(Number);
 const endDate = new Date(eYear, eMonth - 1, eDay, eHour, eMin);
 
-export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode, scavdleEnabled }
+export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode, scavdleEnabled, linkProtection }
