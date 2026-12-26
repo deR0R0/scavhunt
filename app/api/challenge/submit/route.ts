@@ -1,3 +1,4 @@
+import { sendFirstbloodDiscord } from "@/app/actions/firstblood"
 import { db } from "@/app/db"
 import { challenges, permissions, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
@@ -42,14 +43,17 @@ export async function POST(request: Request) {
         // get the person details
         const solverGrad = solverSession.user.gradYear
 
+        const allSolves = await getChallengeSolves();
+        const solvesOnChallenge = allSolves.get(chall.id)
+        let isFirstBlood = true;
+        if(solvesOnChallenge) {
+            isFirstBlood = solvesOnChallenge.length === 0;
+        }
+
         // calculate decreasing!!!
         let pointsEarned = chall.points
         if(chall.isDecreasing) {
-            console.log("challenge is decreasing!")
-            const allSolves = await getChallengeSolves();
-            const solvesOnChallenge = allSolves.get(chall.id)
             if(solvesOnChallenge) {
-                console.log("new points eanred")
                 pointsEarned = pointsEarned * (1 - (0.1 * solvesOnChallenge.length))
             }
         }
@@ -62,8 +66,21 @@ export async function POST(request: Request) {
             pointsEarned: pointsEarned,
             timeSolved: String(Math.floor(Date.now() / 1000))
         })
+
         // invalidate cache
         revalidateTag("solves", { expire: 0 })
+
+        if(isFirstBlood) {
+            sendFirstbloodDiscord(
+                chall.title,
+                String(solverGrad),
+                pointsEarned,
+                chall.category,
+                `${solverIonID} (${solverSession.user.name})`,
+                `${new Date().toISOString()}`
+            )
+        }
+
         return NextResponse.json({ message: "Correct Answer!", correct: true }, { status: 200 })
     }
 
