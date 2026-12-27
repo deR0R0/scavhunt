@@ -9,6 +9,7 @@ import GitCommitOverlay from "./components/git-commit-overlay";
 export const metadata: Metadata = {
   title: "Winter Hunt 2026-2027",
   description: "Scavenger hunt website for TJ Winter Hunt 2026-2027",
+  metadataBase: new URL("https://hunt.tjhsst.edu"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
