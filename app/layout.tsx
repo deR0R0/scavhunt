@@ -4,10 +4,11 @@ import { primaryFont } from "./fonts";
 import NavBar from "./components/navbar";
 import { Toaster } from "sonner";
 import ScavoverOverlay from "./components/scav-over-overlay";
+import GitCommitOverlay from "./components/git-commit-overlay";
 
 export const metadata: Metadata = {
-  title: "Scav Hunt",
-  description: "Cool Site",
+  title: "Winter Hunt 2026-2027",
+  description: "Scavenger hunt website for TJ Winter Hunt 2026-2027",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ScavoverOverlay/>
+        <GitCommitOverlay/>
         <NavBar/> 
         {children}
         <Toaster richColors toastOptions={{
