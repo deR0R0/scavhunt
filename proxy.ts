@@ -32,7 +32,9 @@ export async function proxy(request: NextRequest) {
         if((Date.now() < startDate.getTime() || Date.now() > endDate.getTime()) && pathname !== "/scavover" && session) {
             const adderIonID = await getIonUsernameFromSession(session.user.id)
             const [perms] = await db.select({ canManageChallenges: permissions.canManageChallenges }).from(permissions).where(eq(permissions.ionID, adderIonID)).limit(1)
-            if(!perms.canManageChallenges)  {
+            if(!perms && pathname !== "/scavover") {
+                res = NextResponse.redirect(new URL("/scavover", request.url))
+            } else if(perms && !perms.canManageChallenges)  {
                 res = NextResponse.redirect(new URL("/scavover", request.url))
             } else {
                 res = NextResponse.next()

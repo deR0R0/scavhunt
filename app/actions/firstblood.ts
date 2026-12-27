@@ -12,7 +12,7 @@ export async function sendFirstbloodDiscord(chall: string, classOf: string, poin
             username: "First Blood Bot",
             embeds: [
                 {
-                title: `🩸 **TEST** First Blood 🩸`,
+                title: `🩸 First Blood 🩸`,
                 color: 15158332,
                 fields: [
                     { name: "Challenge", value: chall, inline: true },

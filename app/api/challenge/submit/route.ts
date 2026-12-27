@@ -53,6 +53,11 @@ export async function POST(request: Request) {
             isFirstBlood = solvesOnChallenge.length === 0;
         }
 
+        // check if the class of already solved it
+        if (solvesOnChallenge?.some((s) => s.classOf === String(solverGrad))) {
+            return NextResponse.json({ message: "Your class has already solved this challenge." }, { status: 403 })
+        }
+
         // calculate decreasing!!!
         let pointsEarned = chall.points
         if(chall.isDecreasing) {
@@ -66,7 +71,7 @@ export async function POST(request: Request) {
             challID: chall.id,
             personSolved: solverIonID,
             classOf: String(solverGrad),
-            pointsEarned: pointsEarned,
+            pointsEarned: Math.floor(pointsEarned),
             timeSolved: String(Math.floor(Date.now() / 1000))
         })
 
