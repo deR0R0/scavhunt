@@ -4,14 +4,13 @@ import { db } from "@/app/db";
 import { account, user } from "@/app/db/auth-schema";
 import { permissions } from "@/app/db/schema";
 import { auth } from "@/app/lib/auth";
-import { DEMO_ENABLED } from "@/app/lib/demo-config";
+import { DEMO_EMAIL, DEMO_ENABLED } from "@/app/lib/demo-config";
 import { hashPassword } from "better-auth/crypto";
 import { eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 const DEMO_ID = "demo";
-const DEMO_EMAIL = "demo@demo.placeholder.invalid";
 const DEMO_PASSWORD = "demo-account";
 
 // upserts the demo user on every login so any changes made by a previous demo visitor (name, password) get reset

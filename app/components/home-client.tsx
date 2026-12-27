@@ -2,6 +2,7 @@
 
 import GhostFibers from "@/components/GhostFibers";
 import SigninButton from "./auth/signin-button";
+import GuestSignin from "./auth/guest-signin";
 import { useEffect, useState } from "react";
 import { startDate } from "../lib/config";
 import SplitFlapText from "@/components/SplitFlapText";
@@ -16,6 +17,7 @@ export default function HomeClient({ isAdmin }: { isAdmin: boolean }) {
       {isAdmin && (
         <div className="absolute top-15 left-0">
           <SigninButton />
+          <GuestSignin />
         </div>
       )}
     </div>
@@ -79,7 +81,10 @@ function HomeActiveContent() {
           stagger={0.03}
         />
       ) : (
-        <SigninButton />
+        <>
+          <SigninButton />
+          <GuestSignin />
+        </>
       )}
     </div>
   );

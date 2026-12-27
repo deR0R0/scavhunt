@@ -1,10 +1,11 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { db } from "@/app/db/index"
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { genericOAuth } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import * as schema from "@/app/db/auth-schema"
-import { DEMO_ENABLED } from "@/app/lib/demo-config"
+import { DEMO_EMAIL, DEMO_ENABLED } from "@/app/lib/demo-config"
 
 const ION_CLIENT_ID = process.env.ION_OAUTH_CLIENT_ID;
 const ION_CLIENT_SECRET = process.env.ION_OAUTH_CLIENT_SECRET;
@@ -20,8 +21,17 @@ if(ION_CLIENT_SECRET === undefined) {
 export const auth = betterAuth({
     database: drizzleAdapter(db, { provider: "pg", schema, schemaName: "scavhunt" }),
     emailAndPassword: {
-        enabled: DEMO_ENABLED, // only used by the demo account
+        enabled: true, // used by guests (create-user.ts) and the demo account
         disableSignUp: true,
+    },
+    disabledPaths: ["/update-user"], // otherwise anyone can change their own gradYear
+    hooks: {
+        // the demo password is public, so block it if a demo user is left over in the db
+        before: createAuthMiddleware(async (ctx) => {
+            if(!DEMO_ENABLED && ctx.path === "/sign-in/email" && String(ctx.body?.email).toLowerCase() === DEMO_EMAIL) {
+                throw new APIError("UNAUTHORIZED", { message: "Invalid email or password" })
+            }
+        }),
     },
     session: {
         cookieCache: {
