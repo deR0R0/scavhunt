@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     // log their attempt
     console.log(`${solverIonID} attempted challenge ${chall.title} (ID: ${chall.id}) with answer: ${body.answer}`)
 
-    if(chall.answer == body.answer) {
+    if(chall.answer.toLowerCase() == body.answer.toLowerCase()) {
         // get the person details
         const solverGrad = solverSession.user.gradYear
 

@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         description: rawDescription.trim(),
         category: rawCategory.trim(),
         inputType: rawInputType,
-        answer: rawAnswer.trim(),
+        answer: rawAnswer.trim().toLowerCase(),
         points: points,
         isDecreasing: isDecreasing,
         isHidden: isHidden,
