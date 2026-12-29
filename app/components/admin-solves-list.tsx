@@ -62,7 +62,8 @@ export default function AdminSolvesList({ challSolves }: Props) {
                                 solves.map((solve) => (
                                     <tr key={`${id}-${solve.id}`}>
                                         <td>{solve.id}</td>
-                                        <td>{id}</td> {/* id would be chall id and solve.id is solve id */}
+                                        {/* id would be chall id and solve.id is solve id */}
+                                        <td>{id}</td>
                                         <td>{solve.personSolved}</td>
                                         <td>{solve.classOf}</td>
                                         <td>{solve.pointsEarned}</td>

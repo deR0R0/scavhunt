@@ -8,6 +8,8 @@ import { getIonUsernameFromSession } from "../lib/queries";
 import AdminPeopleList from "./admin-people-list";
 import AdminPeopleAddMenu from "./admin-people-add-menu";
 import AdminPeopleAdd from "./admin-people-add";
+import AdminDeviceLocks from "./admin-device-locks";
+import { getDeviceLocks } from "../lib/devices";
 
 export default async function AdminPeopleManagement() {
     // load all the current challenges
@@ -27,6 +29,7 @@ export default async function AdminPeopleManagement() {
 
     // get all perms
     const allPerms = await db.select().from(permissions)
+    const locks = await getDeviceLocks()
 
     return (
         <div>
@@ -34,6 +37,7 @@ export default async function AdminPeopleManagement() {
             <AdminPeopleAddMenu>
                 <AdminPeopleAdd/>
             </AdminPeopleAddMenu>
+            <AdminDeviceLocks locks={locks}/>
         </div>
     )
 }

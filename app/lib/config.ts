@@ -15,6 +15,11 @@ const archiveMode = false
 // popup to WHERE it goes. (warning) false to disable
 const linkProtection = true
 
+// ban evasion. someone using the same browser (cookie) as a banned person always gets locked.
+// if only the fingerprint matches, they're just flagged on the admin page. (warning) true locks
+// them too, but identical laptops (like school ones) can match, so innocent people may get locked!
+const fingerprintOnlyLocks = false
+
 // scavdle stuff
 /*
 scavdleRollTimeSplits is how often each "split" of scavdle is.
@@ -40,4 +45,4 @@ const [eMonth, eDay, eYear] = endConfigDate.split("-").map(Number);
 const [eHour, eMin] = endConfigTime.split("-").map(Number);
 const endDate = new Date(eYear, eMonth - 1, eDay, eHour, eMin);
 
-export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode, scavdleEnabled, linkProtection }
+export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode, scavdleEnabled, linkProtection, fingerprintOnlyLocks }

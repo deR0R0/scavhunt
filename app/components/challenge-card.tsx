@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { endDate, linkProtection, startDate } from "../lib/config";
+import { getFingerprint } from "../lib/fingerprint";
 
 /*
 notes:
@@ -29,6 +30,7 @@ interface ChallengeCardProps {
     description: string;
     solveHistory: SolveEntry[];
     isSolved: boolean;
+    isLocked: boolean; // locked for ban evasion, so they can't submit
 }
 
 // for description for links to become "links"
@@ -42,7 +44,7 @@ function linkWorks(url: string) {
     }
 }
 
-export default function ChallengeCard({ id, title, points, isDecreasing, description, solveHistory, isSolved: initialIsSolved }: ChallengeCardProps) {
+export default function ChallengeCard({ id, title, points, isDecreasing, description, solveHistory, isSolved: initialIsSolved, isLocked }: ChallengeCardProps) {
     const inputRef = useRef<HTMLInputElement>(null)
 
     // answer tracking
@@ -62,7 +64,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ challengeID: id, answer: userAnswer })
+                body: JSON.stringify({ challengeID: id, answer: userAnswer, fingerprint: await getFingerprint() })
             })
 
             if(!res.ok && res.status !== 403) {
@@ -142,7 +144,7 @@ export default function ChallengeCard({ id, title, points, isDecreasing, descrip
             </div>
             <div className="mt-auto mb-2 flex flex-row items-center gap-2 h-8">
                 {
-                    (now > startDate.getTime() && now < endDate.getTime()) && (
+                    (now > startDate.getTime() && now < endDate.getTime()) && (isSolved || !isLocked) && (
                         (!isSolved) ? (
                             <>
                                 <input ref={inputRef} onKeyDown={(e) => { if(e.key === "Enter" && !e.repeat) submitSolution()}} className="w-full bg-lighter-foreground rounded-md h-8 outline-0 pl-2 placeholder-text-primary/20" placeholder="type ur answer here" type="text"/>

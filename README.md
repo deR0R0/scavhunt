@@ -26,7 +26,7 @@ This website runs Next.js 16.4.6, drizzle with postgres. The following is the su
 4. others (?)
 
 ## Privacy Policy
-This site only collects Ion information such as your Ion username, Ion id, and your full name. Scavcomm has the right to remove your permission to solve challenges if found cheating.
+This site collects Ion information such as your Ion username, Ion id, and your full name. To stop people from getting around bans, it also stores a random ID in a cookie (`scav_device`, lasts 30 days) and a fingerprint of your device: a hash made from things like your screen size, graphics card, language, and timezone. These are linked to your Ion username and are only used to find ban evasion. Scavcomm has the right to remove your permission to solve challenges if found cheating.
 
 ## Implementation/Stuff
 - (obviously) The app source code is in `./app`

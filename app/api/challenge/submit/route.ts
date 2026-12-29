@@ -3,6 +3,7 @@ import { db } from "@/app/db"
 import { challenges, permissions, solves } from "@/app/db/schema"
 import { auth } from "@/app/lib/auth"
 import { endDate, startDate } from "@/app/lib/config"
+import { checkDevice, LOCKED_MESSAGE } from "@/app/lib/devices"
 import { getChallengeSolves, getIonUsernameFromSession } from "@/app/lib/queries"
 import { eq } from "drizzle-orm"
 import { revalidateTag } from "next/cache"
@@ -17,13 +18,23 @@ export async function POST(request: Request) {
 
     // check banned?
     const solverIonID = await getIonUsernameFromSession(solverSession.user.id)
-    const [perms] = await db.select({ canSolveChallenges: permissions.canSolveChallenges }).from(permissions).where(eq(permissions.ionID, solverIonID)).limit(1);
+    const [perms] = await db.select({ canSolveChallenges: permissions.canSolveChallenges, canManageChallenges: permissions.canManageChallenges }).from(permissions).where(eq(permissions.ionID, solverIonID)).limit(1);
+    const body = await request.json()
+
+    // remember their device, even if they're banned. (admins are skipped)
+    const isAdmin = perms?.canManageChallenges && perms.canSolveChallenges
+    const isLocked = !isAdmin && await checkDevice(solverIonID, body?.fingerprint)
+
     if(perms && !perms.canSolveChallenges) {
         return NextResponse.json({ message: "You are banned from solving challenges." }, { status: 403 })
     }
 
-    const body = await request.json()
-    if(!body.challengeID || !body.answer) {
+    // check if they're evading a ban
+    if(isLocked) {
+        return NextResponse.json({ message: LOCKED_MESSAGE }, { status: 403 })
+    }
+
+    if(!body?.challengeID || !body.answer) {
         return NextResponse.json({ message: "Malformed submission" }, { status: 400 })
     }
 

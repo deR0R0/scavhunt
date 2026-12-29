@@ -15,6 +15,13 @@
       "when": 1797967737608,
       "tag": "0001_jittery_tinkerer",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798577189534,
+      "tag": "0002_early_peter_parker",
+      "breakpoints": true
     }
   ]
 }

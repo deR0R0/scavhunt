@@ -1,4 +1,4 @@
-import { boolean, integer, pgEnum, pgSchema, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, pgSchema, pgTable, text, unique } from "drizzle-orm/pg-core";
 
 export const scavhunt = pgSchema("scavhunt");
 
@@ -63,6 +63,24 @@ export const shortLinks = scavhunt.table("shortLinks", {
     from: text().notNull(), // something like "hello" which goes to site/s/hello
     to: text().notNull(), // goes to https://whatever.com
 })
+
+// which accounts were used on which browser. for catching ban evasion
+export const devices = scavhunt.table("devices", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    deviceID: text().notNull(), // random id from the scav_device cookie
+    ionID: text().notNull(),
+    fingerprint: text(), // hash, see app/lib/fingerprint.ts
+    lastSeen: text().notNull(), // unix time
+}, (table) => [unique().on(table.deviceID, table.ionID)])
+
+export const deviceLocks = scavhunt.table("deviceLocks", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    ionID: text().notNull(), // who is locked
+    matchedIonID: text().notNull(), // the banned person they matched with
+    reason: text({ enum: ["cookie", "fingerprint"] }).notNull(),
+    status: text({ enum: ["locked", "flagged", "cleared"] }).notNull(), // cleared = an admin freed them
+    timeMatched: text().notNull(), // unix time
+}, (table) => [unique().on(table.ionID, table.matchedIonID)])
 
 
 // add later? - could also source from other tables
