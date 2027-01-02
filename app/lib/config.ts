@@ -9,7 +9,9 @@ const startConfigTime = "07-30";
 const endConfigDate = "01-01-2027";
 const endConfigTime = "17-00";
 
-const archiveMode = false
+// after scav ends, true lets everyone still view the site (they can't submit answers).
+// false sends everyone except admins to /scavover
+const archiveMode = true
 
 // in a challenge, makers can put a link, and this gives a
 // popup to WHERE it goes. (warning) false to disable
@@ -19,6 +21,11 @@ const linkProtection = true
 // if only the fingerprint matches, they're just flagged on the admin page. (warning) true locks
 // them too, but identical laptops (like school ones) can match, so innocent people may get locked!
 const fingerprintOnlyLocks = false
+// same thing, but for when both the fingerprint AND the IP match. this catches incognito, but two
+// people with the same laptop on the same wifi can match too.
+const fingerprintAndIPLocks = false
+// ignore an IP if more accounts than this use it, since it's probably a school or something
+const maxAccountsPerIP = 5
 
 // scavdle stuff
 /*
@@ -45,4 +52,4 @@ const [eMonth, eDay, eYear] = endConfigDate.split("-").map(Number);
 const [eHour, eMin] = endConfigTime.split("-").map(Number);
 const endDate = new Date(eYear, eMonth - 1, eDay, eHour, eMin);
 
-export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode, scavdleEnabled, linkProtection, fingerprintOnlyLocks }
+export { startDate, endDate, scavdleRollTimeSplits, pointsByPlace, archiveMode, scavdleEnabled, linkProtection, fingerprintOnlyLocks, fingerprintAndIPLocks, maxAccountsPerIP }

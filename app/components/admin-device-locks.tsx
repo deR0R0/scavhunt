@@ -10,7 +10,12 @@ type Props = {
 }
 
 const statusText = { locked: "Locked", flagged: "Needs review (can still solve)", cleared: "Freed" }
-const reasonText = { cookie: "Same browser", fingerprint: "Similar device (could be a coincidence)" }
+const reasonText = {
+    cookie: "Same browser",
+    "fingerprint+ip": "Similar device on the same network (likely)",
+    fingerprint: "Similar device (could be a coincidence)",
+    ip: "Same network (could be family or shared wifi)",
+}
 
 export default function AdminDeviceLocks({ locks }: Props) {
     const router = useRouter()
@@ -43,7 +48,7 @@ export default function AdminDeviceLocks({ locks }: Props) {
     return (
         <div className="mt-10">
             <h2 className="text-2xl mb-1">Ban Evasion</h2>
-            <p className="text-text-primary/30 mb-5">Accounts that seem to share a device with a banned person. Shared computers can end up here too, so ask before assuming.</p>
+            <p className="text-text-primary/30 mb-5">Accounts that seem to share a device or network with a banned person. Shared computers can end up here too, so ask before assuming.</p>
             {
                 locks.length === 0 ? <p>Nobody here.</p> : (
                     <div className="w-full overflow-x-auto rounded-xl border-3 border-foreground">

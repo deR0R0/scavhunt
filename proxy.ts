@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "./app/lib/auth";
-import { endDate, startDate } from "./app/lib/config";
+import { archiveMode, endDate, startDate } from "./app/lib/config";
+import { getClientIP } from "./app/lib/ip";
 import { getIonUsernameFromSession } from "./app/lib/queries";
 import { permissions } from "./app/db/schema";
 import { db } from "./app/db";
@@ -26,10 +27,12 @@ export async function proxy(request: NextRequest) {
         res = NextResponse.redirect(new URL("/challenges", request.url))
     } else {
         if(session) {
-            console.log(`Recieved a request from ${session.user.name} at ${new Date().toISOString()}`)
+            console.log(`Recieved a request from ${session.user.name} (IP: ${getClientIP(request.headers) ?? "unknown, no X-Real-IP header"}) at ${new Date().toISOString()}`)
         }
         // check if after date, then check if they have perms
-        if((Date.now() < startDate.getTime() || Date.now() > endDate.getTime()) && pathname !== "/scavover" && session) {
+        // in archive mode, everyone can still look around after it ends (but not before it starts!)
+        const isOver = Date.now() > endDate.getTime()
+        if((Date.now() < startDate.getTime() || (isOver && !archiveMode)) && pathname !== "/scavover" && session) {
             const adderIonID = await getIonUsernameFromSession(session.user.id)
             const [perms] = await db.select({ canManageChallenges: permissions.canManageChallenges }).from(permissions).where(eq(permissions.ionID, adderIonID)).limit(1)
             if(!perms && pathname !== "/scavover") {

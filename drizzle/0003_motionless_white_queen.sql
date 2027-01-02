@@ -1,0 +1,1 @@
+ALTER TABLE "scavhunt"."devices" ADD COLUMN "ip" text;

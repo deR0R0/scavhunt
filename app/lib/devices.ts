@@ -1,19 +1,23 @@
 import { randomUUID } from "crypto";
-import { and, eq, exists, ne, or } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { and, countDistinct, eq, exists, inArray, ne, or } from "drizzle-orm";
+import { cookies, headers } from "next/headers";
 import { db } from "@/app/db";
 import { deviceLocks, devices, permissions } from "@/app/db/schema";
-import { fingerprintOnlyLocks } from "./config";
+import { fingerprintAndIPLocks, fingerprintOnlyLocks, maxAccountsPerIP } from "./config";
+import { getClientNetwork } from "./ip";
 
 // "hardware" bans: finds people who dodge a ban by switching to another account.
 // - same cookie as a banned person -> locked
-// - only the same fingerprint -> flagged for an admin to look at (see fingerprintOnlyLocks)
+// - only the same fingerprint and/or IP -> flagged for an admin to look at (config.ts can make some of these lock)
 // everything here fails open: if it breaks, people can still play.
 
 const DEVICE_COOKIE = "scav_device"
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30 // 30 days
 
 export const LOCKED_MESSAGE = "Your account is locked from solving challenges. Contact the webmaster to unlock it."
+
+// strongest to weakest
+const REASONS = ["cookie", "fingerprint+ip", "fingerprint", "ip"] as const
 
 const now = () => String(Math.floor(Date.now() / 1000))
 
@@ -45,6 +49,8 @@ export async function checkDevice(ionID: string, rawFingerprint: unknown) {
     try {
         const fingerprint = typeof rawFingerprint === "string" && /^[0-9a-f]{64}$/.test(rawFingerprint) ? rawFingerprint : null
 
+        const ip = getClientNetwork(await headers())
+
         const cookieStore = await cookies()
         const oldID = cookieStore.get(DEVICE_COOKIE)?.value
         const deviceID = oldID && /^[0-9a-f-]{36}$/.test(oldID) ? oldID : randomUUID()
@@ -57,35 +63,48 @@ export async function checkDevice(ionID: string, rawFingerprint: unknown) {
         })
 
         await db.insert(devices)
-            .values({ deviceID, ionID, fingerprint, lastSeen: now() })
+            .values({ deviceID, ionID, fingerprint, ip, lastSeen: now() })
             .onConflictDoUpdate({
                 target: [devices.deviceID, devices.ionID],
-                set: { lastSeen: now(), ...(fingerprint ? { fingerprint } : {}) },
+                set: { lastSeen: now(), ...(fingerprint ? { fingerprint } : {}), ...(ip ? { ip } : {}) },
             })
 
-        // find banned people that used this device
-        const matches = await db.selectDistinct({ ionID: devices.ionID, deviceID: devices.deviceID }).from(devices)
+        // lots of accounts on one IP means it's a shared network, so it doesn't tell us anything
+        let matchIP = false
+        if(ip) {
+            const [{ accounts }] = await db.select({ accounts: countDistinct(devices.ionID) }).from(devices).where(eq(devices.ip, ip))
+            matchIP = accounts <= maxAccountsPerIP
+        }
+
+        // find banned people that used this device or network
+        const matches = await db.select({ ionID: devices.ionID, deviceID: devices.deviceID, fingerprint: devices.fingerprint, ip: devices.ip }).from(devices)
             .innerJoin(permissions, and(eq(permissions.ionID, devices.ionID), eq(permissions.canSolveChallenges, false)))
             .where(and(
                 ne(devices.ionID, ionID),
-                or(eq(devices.deviceID, deviceID), fingerprint ? eq(devices.fingerprint, fingerprint) : undefined),
+                or(eq(devices.deviceID, deviceID), fingerprint ? eq(devices.fingerprint, fingerprint) : undefined, ip && matchIP ? eq(devices.ip, ip) : undefined),
             ))
 
-        const cookieMatches = new Set(matches.filter((m) => m.deviceID === deviceID).map((m) => m.ionID))
         for(const matchedIonID of new Set(matches.map((m) => m.ionID))) {
-            const reason = cookieMatches.has(matchedIonID) ? "cookie" : "fingerprint"
-            const status = reason === "cookie" || fingerprintOnlyLocks ? "locked" : "flagged"
-            const values = { ionID, matchedIonID, reason, status, timeMatched: now() } as const
-            const target = [deviceLocks.ionID, deviceLocks.matchedIonID]
+            const theirs = matches.filter((m) => m.ionID === matchedIonID)
+            const sameCookie = theirs.some((m) => m.deviceID === deviceID)
+            const sameFingerprint = fingerprint !== null && theirs.some((m) => m.fingerprint === fingerprint)
+            const sameIP = matchIP && theirs.some((m) => m.ip === ip)
 
-            // a flag can turn into a lock, but if an admin cleared it, it stays cleared
-            const changed = status === "locked"
-                ? await db.insert(deviceLocks).values(values).onConflictDoUpdate({
-                    target,
-                    set: { reason, status, timeMatched: values.timeMatched },
-                    setWhere: eq(deviceLocks.status, "flagged"),
-                }).returning({ id: deviceLocks.id })
-                : await db.insert(deviceLocks).values(values).onConflictDoNothing({ target }).returning({ id: deviceLocks.id })
+            const reason = sameCookie ? "cookie" : sameFingerprint && sameIP ? "fingerprint+ip" : sameFingerprint ? "fingerprint" : "ip"
+            const shouldLock = sameCookie || (sameFingerprint && (fingerprintOnlyLocks || (sameIP && fingerprintAndIPLocks)))
+            const status = shouldLock ? "locked" : "flagged"
+            const values = { ionID, matchedIonID, reason, status, timeMatched: now() } as const
+            const weakerReasons = REASONS.slice(REASONS.indexOf(reason) + 1)
+
+            // a flag can turn into a lock or a stronger flag, but if an admin cleared it, it stays cleared
+            const changed = await db.insert(deviceLocks).values(values).onConflictDoUpdate({
+                target: [deviceLocks.ionID, deviceLocks.matchedIonID],
+                set: { reason, status, timeMatched: values.timeMatched },
+                setWhere: and(
+                    eq(deviceLocks.status, "flagged"),
+                    status === "locked" ? undefined : inArray(deviceLocks.reason, weakerReasons),
+                ),
+            }).returning({ id: deviceLocks.id })
 
             if(changed.length > 0) {
                 console.log(`${ionID} was ${status}: same ${reason} as banned user ${matchedIonID}`)

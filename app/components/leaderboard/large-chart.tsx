@@ -1,6 +1,6 @@
 "use client"
 
-import { scavdleRollTimeSplits, startDate } from "@/app/lib/config"
+import { endDate, scavdleRollTimeSplits, startDate } from "@/app/lib/config"
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { SolveEntry } from "../challenge-card"
@@ -16,6 +16,12 @@ const data = [
 type ChartRow = {
     time: number
 } & Record<string, number>
+
+// every class with points, from challenges OR scavdle
+function getClasses(challSolves: SolveEntry[], scavdleWins: Map<string, ScavdleWin[]>) {
+    return [...new Set([...challSolves.map((solve) => solve.classOf), ...scavdleWins.keys()])].sort()
+}
+
 type PointEvent = { time: number; classOf: string; points: number}
 function createChartFriendlyData(challSolves: SolveEntry[], scavdleWins: Map<string, ScavdleWin[]>, endUnixTime: number | null) {
     const data = []
@@ -25,7 +31,7 @@ function createChartFriendlyData(challSolves: SolveEntry[], scavdleWins: Map<str
     const startUnixTime = startDate.getTime()
 
     // figure out all classes
-    const allClassOfs = Array.from(scavdleWins.keys())
+    const allClassOfs = getClasses(challSolves, scavdleWins)
 
     // append the start time - anchor the graph at the start of scavhunt
     const startDataPoint: ChartRow = {
@@ -99,12 +105,13 @@ export default function LeaderboardLargeChart({ challengeSolves, scavdleWins }: 
     const [now, setNow] = useState<number | null>(null)
     
     useEffect(() => {
-        setNow(Date.now())
+        setNow(Math.min(Date.now(), endDate.getTime())) // stop the graph when scav ends
     }, [])
     
-    const classes = Array.from(scavdleWins.keys())
+    const allSolves = useMemo(() => Array.from(challengeSolves.values()).flat(), [challengeSolves])
+    const classes = getClasses(allSolves, scavdleWins)
     const chartConfig = getChartConfig(classes)
-    const chartData = useMemo(() => createChartFriendlyData(Array.from(challengeSolves.values()).flat(), scavdleWins, now), [challengeSolves, scavdleWins, now])
+    const chartData = useMemo(() => createChartFriendlyData(allSolves, scavdleWins, now), [allSolves, scavdleWins, now])
     const graphColor = (i: number) => `var(--graph-color-${(i%4)+1})`
 
     const hour = 60 * 60 * 1000

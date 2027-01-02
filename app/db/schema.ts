@@ -70,6 +70,7 @@ export const devices = scavhunt.table("devices", {
     deviceID: text().notNull(), // random id from the scav_device cookie
     ionID: text().notNull(),
     fingerprint: text(), // hash, see app/lib/fingerprint.ts
+    ip: text(), // last IP, see app/lib/ip.ts
     lastSeen: text().notNull(), // unix time
 }, (table) => [unique().on(table.deviceID, table.ionID)])
 
@@ -77,7 +78,7 @@ export const deviceLocks = scavhunt.table("deviceLocks", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     ionID: text().notNull(), // who is locked
     matchedIonID: text().notNull(), // the banned person they matched with
-    reason: text({ enum: ["cookie", "fingerprint"] }).notNull(),
+    reason: text({ enum: ["cookie", "fingerprint+ip", "fingerprint", "ip"] }).notNull(),
     status: text({ enum: ["locked", "flagged", "cleared"] }).notNull(), // cleared = an admin freed them
     timeMatched: text().notNull(), // unix time
 }, (table) => [unique().on(table.ionID, table.matchedIonID)])
